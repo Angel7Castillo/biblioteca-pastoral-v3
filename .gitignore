@@ -1,0 +1,36 @@
+# Dependencias
+node_modules/
+
+# Compilación y artefactos
+dist/
+dist-ssr/
+build/
+coverage/
+playwright-report/
+test-results/
+*.local
+
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Firmas y credenciales Android / Tauri
+*.jks
+*.keystore
+*.p12
+*.pfx
+android/keystore.properties
+android/app/release/
+android/.gradle/
+android/build/
+src-tauri/target/
+
+# Editores y OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
