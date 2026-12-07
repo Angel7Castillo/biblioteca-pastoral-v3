@@ -163,4 +163,42 @@ describe('StrongEntry Entity', () => {
     expect(() => StrongEntry.create({ code: 'G6000', lemma: 'a', transliteration: 'a', definition: 'a' })).toThrow(ValidationError);
     expect(() => StrongEntry.create({ code: 'G26', lemma: '', transliteration: 'agape', definition: 'amor' })).toThrow(ValidationError);
   });
+
+  it('MinisterProfile soporta teléfono y correo validado', () => {
+    const profile = MinisterProfile.create({
+      id: 'p-contact',
+      name: 'Pastor Juan Pérez',
+      role: 'Pastor Principal',
+      churchName: 'Iglesia Gracia Viva',
+      phone: '+54 9 11 5555-1234',
+      email: 'pastor@iglesia.org',
+      createdAt: NOW,
+      updatedAt: NOW,
+    });
+    expect(profile.phone).toBe('+54 9 11 5555-1234');
+    expect(profile.email).toBe('pastor@iglesia.org');
+
+    const updated = profile.withDetails({ phone: '+54 11 9999-0000', email: 'nuevo@iglesia.org' }, NOW);
+    expect(updated.phone).toBe('+54 11 9999-0000');
+    expect(updated.email).toBe('nuevo@iglesia.org');
+
+    expect(() =>
+      MinisterProfile.create({
+        id: 'p-bad-email',
+        name: 'Pastor Juan',
+        email: 'correo-invalido',
+        createdAt: NOW,
+        updatedAt: NOW,
+      }),
+    ).toThrow(ValidationError);
+    expect(() =>
+      MinisterProfile.create({
+        id: 'p-bad-phone',
+        name: 'Pastor Juan',
+        phone: '1'.repeat(45),
+        createdAt: NOW,
+        updatedAt: NOW,
+      }),
+    ).toThrow(ValidationError);
+  });
 });

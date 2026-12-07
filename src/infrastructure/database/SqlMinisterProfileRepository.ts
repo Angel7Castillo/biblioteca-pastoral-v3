@@ -7,6 +7,8 @@ interface ProfileRow extends Record<string, unknown> {
   name: string;
   church_name: string | null;
   role: string | null;
+  phone: string | null;
+  email: string | null;
   avatar_color: string;
   created_at: string;
   updated_at: string;
@@ -18,6 +20,8 @@ function mapRow(row: ProfileRow): MinisterProfile {
     name: row.name,
     churchName: row.church_name,
     role: row.role,
+    phone: row.phone ?? null,
+    email: row.email ?? null,
     avatarColor: row.avatar_color,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -44,12 +48,14 @@ export class SqlMinisterProfileRepository implements IMinisterProfileRepository 
 
   public async save(profile: MinisterProfile): Promise<void> {
     await this.engine.execute(
-      `INSERT INTO minister_profiles (id, name, church_name, role, avatar_color, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)
+      `INSERT INTO minister_profiles (id, name, church_name, role, phone, email, avatar_color, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(id) DO UPDATE SET
          name = excluded.name,
          church_name = excluded.church_name,
          role = excluded.role,
+         phone = excluded.phone,
+         email = excluded.email,
          avatar_color = excluded.avatar_color,
          updated_at = excluded.updated_at`,
       [
@@ -57,6 +63,8 @@ export class SqlMinisterProfileRepository implements IMinisterProfileRepository 
         profile.name,
         profile.churchName,
         profile.role,
+        profile.phone,
+        profile.email,
         profile.avatarColor,
         profile.createdAt,
         profile.updatedAt,

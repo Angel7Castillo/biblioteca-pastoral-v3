@@ -37,6 +37,8 @@ export class ExportBackupUseCase {
         name: profile.name,
         churchName: profile.churchName,
         role: profile.role,
+        phone: profile.phone,
+        email: profile.email,
         avatarColor: profile.avatarColor,
         createdAt: profile.createdAt,
         updatedAt: profile.updatedAt,

@@ -8,6 +8,8 @@ const CORE_TABLES_SQL: readonly string[] = [
     name TEXT NOT NULL,
     church_name TEXT,
     role TEXT,
+    phone TEXT,
+    email TEXT,
     avatar_color TEXT NOT NULL,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
@@ -80,6 +82,16 @@ export async function applyDatabaseSchema(engine: ISqlStorageEngine): Promise<Ft
   await engine.execute('PRAGMA foreign_keys = ON');
   for (const statement of CORE_TABLES_SQL) {
     await engine.execute(statement);
+  }
+
+  // Migración retrocompatible para bases SQLite existentes sin phone/email
+  const profileCols = await engine.select<{ name: string }>('PRAGMA table_info(minister_profiles)');
+  const colNames = new Set(profileCols.map((c) => c.name));
+  if (!colNames.has('phone')) {
+    await engine.execute('ALTER TABLE minister_profiles ADD COLUMN phone TEXT');
+  }
+  if (!colNames.has('email')) {
+    await engine.execute('ALTER TABLE minister_profiles ADD COLUMN email TEXT');
   }
 
   const fts = await detectFtsCapability(engine);

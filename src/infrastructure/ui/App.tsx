@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   StickyNote,
   Sun,
+  UserCog,
 } from 'lucide-react';
 import { BibleNote } from '@domain/entities/BibleNote';
 import { MinisterProfile } from '@domain/entities/MinisterProfile';
@@ -24,7 +25,7 @@ import {
   SUPPORTED_LOCALES,
   SupportedLocale,
 } from '@infrastructure/i18n';
-import { TeachingsWorkspaceView } from './components/TeachingsWorkspaceView';
+import { TeachingsViewMode, TeachingsWorkspaceView } from './components/TeachingsWorkspaceView';
 import { SeriesManagerView } from './components/SeriesManagerView';
 import { PreachingCalendarView } from './components/PreachingCalendarView';
 import { BibleReaderView } from './components/BibleReaderView';
@@ -32,6 +33,7 @@ import { StrongConcordanceView } from './components/StrongConcordanceView';
 import { BibleNotesView } from './components/BibleNotesView';
 import { BackupAndProfilesView } from './components/BackupAndProfilesView';
 import { PulpitModeView } from './components/PulpitModeView';
+import { ProfileEditorModal } from './components/ProfileEditorModal';
 import { ActiveTab, DesktopSidebar, MobileBottomNav, NavItem } from './components/AppNavigation';
 import { downloadExportedDocument, openPrintableDocument, sanitizeHtml } from './utils/sanitize';
 
@@ -41,7 +43,9 @@ export const App: React.FC = () => {
   const [locale, setLocale] = useState<SupportedLocale>(loadSavedLocale);
   const [darkMode, setDarkMode] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<ActiveTab>('teachings');
+  const [teachingsViewMode, setTeachingsViewMode] = useState<TeachingsViewMode>('list');
 
   const [profiles, setProfiles] = useState<readonly MinisterProfile[]>([]);
   const [activeProfileId, setActiveProfileId] = useState<string>('');
@@ -114,6 +118,24 @@ export const App: React.FC = () => {
     saveLocale(next);
   };
 
+  const handleSelectNavTab = (tab: ActiveTab) => {
+    if (tab === 'teachings') {
+      setTeachingsViewMode('list');
+    }
+    setActiveTab(tab);
+  };
+
+  const handleOpenTeachingEditor = (item: Teaching) => {
+    setSelectedTeaching(item);
+    setTeachingsViewMode('editor');
+    setActiveTab('teachings');
+  };
+
+  const handleSelectTargetTeachingId = (id: string) => {
+    const found = teachings.find((item) => item.id === id) ?? null;
+    setSelectedTeaching(found);
+  };
+
   const handleCreateTeaching = async (preachDate?: string) => {
     if (!container || !activeProfileId) return;
     const created = await container.teachings.create({
@@ -124,6 +146,7 @@ export const App: React.FC = () => {
     });
     await refreshProfileData(container, activeProfileId, searchQuery);
     setSelectedTeaching(created);
+    setTeachingsViewMode('editor');
     setActiveTab('teachings');
   };
 
@@ -157,13 +180,14 @@ export const App: React.FC = () => {
     });
     await refreshProfileData(container, activeProfileId, searchQuery);
     setSelectedTeaching(updated);
+    setTeachingsViewMode('editor');
     setActiveTab('teachings');
   };
 
   const handleExportTeaching = async (teaching: Teaching, format: ExportFormat) => {
     if (!container) return;
     const series = seriesList.find((s) => s.id === teaching.seriesId) ?? null;
-    const exported = await container.exporter.exportTeaching(teaching, format, series);
+    const exported = await container.exporter.exportTeaching(teaching, format, series, activeProfile);
     if (format === 'pdf' && typeof exported.data === 'string') {
       openPrintableDocument(exported.data);
       return;
@@ -232,18 +256,29 @@ export const App: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <select
-              aria-label={t.actions.switchProfile}
-              value={activeProfileId}
-              onChange={(e) => setActiveProfileId(e.target.value)}
-              className="max-w-[140px] truncate rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium sm:max-w-none dark:border-stone-700 dark:bg-stone-800"
-            >
-              {profiles.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
+            <div className="flex items-center gap-1">
+              <select
+                aria-label={t.actions.switchProfile}
+                value={activeProfileId}
+                onChange={(e) => setActiveProfileId(e.target.value)}
+                className="max-w-[140px] truncate rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium sm:max-w-none dark:border-stone-700 dark:bg-stone-800"
+              >
+                {profiles.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                aria-label="Editar datos del perfil ministerial"
+                title="Editar datos del perfil ministerial (Autor en PDF)"
+                onClick={() => setProfileModalOpen(true)}
+                className="rounded-lg border border-stone-300 p-1.5 text-stone-600 hover:bg-stone-100 hover:text-teal-700 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-teal-300"
+              >
+                <UserCog className="h-4 w-4" />
+              </button>
+            </div>
 
             <select
               aria-label="Idioma"
@@ -276,7 +311,7 @@ export const App: React.FC = () => {
           activeTab={activeTab}
           collapsed={sidebarCollapsed}
           locale={locale}
-          onSelectTab={setActiveTab}
+          onSelectTab={handleSelectNavTab}
           onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
         />
 
@@ -287,10 +322,12 @@ export const App: React.FC = () => {
             teachings={teachings}
             seriesList={seriesList}
             selectedTeaching={selectedTeaching}
+            viewMode={teachingsViewMode}
             searchQuery={searchQuery}
             t={t}
             onSearchChange={setSearchQuery}
-            onSelectTeaching={setSelectedTeaching}
+            onOpenTeaching={handleOpenTeachingEditor}
+            onBackToList={() => setTeachingsViewMode('list')}
             onCreateTeaching={() => handleCreateTeaching()}
             onSaveTeaching={handleSaveTeaching}
             onToggleFavorite={async (id) => {
@@ -324,10 +361,7 @@ export const App: React.FC = () => {
               await container.series.delete(seriesId, activeProfileId);
               await refreshProfileData(container, activeProfileId, searchQuery);
             }}
-            onOpenTeaching={(item) => {
-              setSelectedTeaching(item);
-              setActiveTab('teachings');
-            }}
+            onOpenTeaching={handleOpenTeachingEditor}
           />
         )}
 
@@ -335,10 +369,7 @@ export const App: React.FC = () => {
           <PreachingCalendarView
             teachings={teachings}
             seriesList={seriesList}
-            onOpenTeaching={(item) => {
-              setSelectedTeaching(item);
-              setActiveTab('teachings');
-            }}
+            onOpenTeaching={handleOpenTeachingEditor}
             onCreateOnDate={(isoDate) => void handleCreateTeaching(isoDate)}
           />
         )}
@@ -346,6 +377,10 @@ export const App: React.FC = () => {
         {activeTab === 'bible' && (
           <BibleReaderView
             bibleRepo={container.bible}
+            teachings={teachings}
+            selectedTeachingId={selectedTeaching?.id ?? ''}
+            onSelectTeachingId={handleSelectTargetTeachingId}
+            onCreateTeaching={() => void handleCreateTeaching()}
             onInsertVerse={selectedTeaching ? handleInsertIntoSelected : undefined}
             onCreateNoteForRef={(refStr) => {
               setPendingNoteRef(refStr);
@@ -357,6 +392,10 @@ export const App: React.FC = () => {
         {activeTab === 'strong' && (
           <StrongConcordanceView
             strongRepo={container.strong}
+            teachings={teachings}
+            selectedTeachingId={selectedTeaching?.id ?? ''}
+            onSelectTeachingId={handleSelectTargetTeachingId}
+            onCreateTeaching={() => void handleCreateTeaching()}
             onInsertStrong={selectedTeaching ? handleInsertIntoSelected : undefined}
           />
         )}
@@ -364,8 +403,12 @@ export const App: React.FC = () => {
         {activeTab === 'notes' && (
           <BibleNotesView
             notes={notes}
+            teachings={teachings}
+            selectedTeachingId={selectedTeaching?.id ?? ''}
             initialReference={pendingNoteRef}
             t={t}
+            onSelectTeachingId={handleSelectTargetTeachingId}
+            onCreateTeaching={() => void handleCreateTeaching()}
             onCreateNote={async (input) => {
               await container.notes.create({ ...input, userId: activeProfileId });
               await refreshProfileData(container, activeProfileId, searchQuery);
@@ -374,6 +417,7 @@ export const App: React.FC = () => {
               await container.notes.delete(noteId, activeProfileId);
               await refreshProfileData(container, activeProfileId, searchQuery);
             }}
+            onInsertNote={selectedTeaching ? handleInsertIntoSelected : undefined}
           />
         )}
 
@@ -409,8 +453,20 @@ export const App: React.FC = () => {
         items={navItems}
         activeTab={activeTab}
         locale={locale}
-        onSelectTab={setActiveTab}
+        onSelectTab={handleSelectNavTab}
       />
+
+      {profileModalOpen && (
+        <ProfileEditorModal
+          profile={activeProfile}
+          onClose={() => setProfileModalOpen(false)}
+          onSave={async (input) => {
+            await container.profiles.update(input);
+            const updatedProfiles = await container.profiles.list();
+            setProfiles(updatedProfiles);
+          }}
+        />
+      )}
 
       {pulpitTeaching && (
         <PulpitModeView

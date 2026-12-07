@@ -1,17 +1,27 @@
 import React, { useEffect, useState } from 'react';
 import { BookOpen, Globe, HardDrive, PlusCircle, Search, StickyNote } from 'lucide-react';
 import { BIBLE_VERSION_CATALOG, OFFLINE_DEFAULT_VERSION } from '@domain/value-objects/BibleVersion';
+import { Teaching } from '@domain/entities/Teaching';
 import { BibleVerseRecord, IBibleRepository } from '@application/ports/IBibleRepository';
 import { BIBLE_BOOKS } from '@infrastructure/bibles/bibleBooks';
+import { TargetTeachingBar } from './TargetTeachingBar';
 
 interface BibleReaderViewProps {
   readonly bibleRepo: IBibleRepository;
+  readonly teachings: readonly Teaching[];
+  readonly selectedTeachingId: string;
+  readonly onSelectTeachingId: (id: string) => void;
+  readonly onCreateTeaching: () => void;
   readonly onInsertVerse?: (formattedHtml: string) => void;
   readonly onCreateNoteForRef?: (refString: string) => void;
 }
 
 export const BibleReaderView: React.FC<BibleReaderViewProps> = ({
   bibleRepo,
+  teachings,
+  selectedTeachingId,
+  onSelectTeachingId,
+  onCreateTeaching,
   onInsertVerse,
   onCreateNoteForRef,
 }) => {
@@ -122,6 +132,13 @@ export const BibleReaderView: React.FC<BibleReaderViewProps> = ({
           )}
         </form>
       </div>
+
+      <TargetTeachingBar
+        teachings={teachings}
+        selectedTeachingId={selectedTeachingId}
+        onSelectTeachingId={onSelectTeachingId}
+        onCreateTeaching={onCreateTeaching}
+      />
 
       {!searchResults && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-stone-200 bg-white p-3 dark:border-stone-700 dark:bg-stone-900">

@@ -34,7 +34,7 @@ test.describe('Biblioteca Pastoral v3 — Flujos Críticos E2E', () => {
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'Biblioteca Pastoral v3' })).toBeVisible();
 
-    // 1. Crear bosquejo
+    // 1. Crear bosquejo (abre vista Editor independiente con solo exportación PDF A4)
     await page.getByRole('button', { name: /Nuevo Bosquejo/i }).first().click();
     const titleInput = page.getByPlaceholder(/Título del bosquejo/i);
     await titleInput.fill('El Buen Pastor E2E');
@@ -45,8 +45,17 @@ test.describe('Biblioteca Pastoral v3 — Flujos Críticos E2E', () => {
     await editor.click();
     await editor.fill('Jesús es el buen pastor que da su vida por las ovejas.');
 
+    await expect(page.getByRole('button', { name: /PDF \(A4\)/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^\.MD$/i })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^\.DOCX$/i })).toHaveCount(0);
+
     await page.getByRole('button', { name: /Guardar/i }).click();
+    await expect(page.getByRole('status')).toBeVisible();
+
+    // Volver a la vista Lista independiente y verificar que aparece el bosquejo
+    await page.getByRole('button', { name: /Volver a bosquejos/i }).click();
     await expect(page.getByText('El Buen Pastor E2E').first()).toBeVisible();
+    await page.getByRole('button', { name: /Editar bosquejo/i }).first().click();
 
     // 2. Abrir Modo Púlpito y verificar controles
     await page.getByRole('button', { name: /Modo Púlpito/i }).click();
@@ -54,8 +63,16 @@ test.describe('Biblioteca Pastoral v3 — Flujos Críticos E2E', () => {
     await page.getByRole('button', { name: /Sepia/i }).click();
     await page.getByRole('button', { name: /Salir/i }).click();
 
-    // 3. Biblia RVR1909 offline
+    // 2b. Editar datos del perfil ministerial desde el header (Autor en PDF A4)
+    await page.getByRole('button', { name: /Editar datos del perfil ministerial/i }).click();
+    await page.getByLabel(/Nombre y apellido/i).fill('Pastor Ángel Castillo');
+    await page.getByLabel(/Correo electrónico/i).fill('pastor@iglesia.org');
+    await page.getByRole('button', { name: /Guardar datos/i }).click();
+    await expect(page.locator('header select').first()).toContainText('Pastor Ángel Castillo');
+
+    // 3. Biblia RVR1909 offline + selector explícito de bosquejo destino
     await page.getByRole('button', { name: /^Biblia$/i }).click();
+    await expect(page.getByLabel(/Bosquejo destino para insertar/i)).toBeVisible();
     await expect(page.getByLabel('Libro bíblico')).toBeVisible();
     await expect(page.getByText(/Porque de tal manera amó Dios al mundo/i)).toBeVisible({ timeout: 10_000 });
 
@@ -65,6 +82,15 @@ test.describe('Biblioteca Pastoral v3 — Flujos Críticos E2E', () => {
     await strongInput.fill('G26');
     await strongInput.press('Enter');
     await expect(page.getByText('G26').first()).toBeVisible({ timeout: 10_000 });
+
+    // 5. Notas Bíblicas: crear, buscar e insertar en bosquejo
+    await page.getByRole('button', { name: /^Notas$/i }).click();
+    await page.getByPlaceholder(/Escribe tu nota exegética/i).fill('Gracia inmerecida en el texto griego.');
+    await page.getByRole('button', { name: /Nueva Nota/i }).click();
+    await page.getByPlaceholder(/Buscar notas/i).fill('inmerecida');
+    await expect(page.getByText(/Gracia inmerecida en el texto griego/i)).toBeVisible();
+    await page.getByRole('button', { name: /Insertar en bosquejo/i }).first().click();
+    await expect(page.locator('.ProseMirror')).toContainText('Gracia inmerecida');
 
     expect(consoleErrors).toEqual([]);
   });

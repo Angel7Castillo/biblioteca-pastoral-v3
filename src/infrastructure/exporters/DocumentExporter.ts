@@ -1,4 +1,5 @@
 import { Document, HeadingLevel, Packer, Paragraph, TextRun } from 'docx';
+import { MinisterProfile } from '@domain/entities/MinisterProfile';
 import { Series } from '@domain/entities/Series';
 import { Teaching } from '@domain/entities/Teaching';
 import {
@@ -86,18 +87,35 @@ export class DocumentExporter implements IDocumentExporter {
     teaching: Teaching,
     format: ExportFormat,
     series?: Series | null,
+    author?: MinisterProfile | null,
   ): Promise<ExportedDocument> {
     if (format === 'markdown') {
-      return this.exportMarkdown(teaching, series);
+      return this.exportMarkdown(teaching, series, author);
     }
     if (format === 'docx') {
-      return this.exportDocx(teaching, series);
+      return this.exportDocx(teaching, series, author);
     }
-    return this.exportPrintableHtml(teaching, series);
+    return this.exportPrintableHtml(teaching, series, author);
   }
 
-  private exportMarkdown(teaching: Teaching, series?: Series | null): ExportedDocument {
+  private formatAuthorLine(author?: MinisterProfile | null): string | null {
+    if (!author) return null;
+    const parts: string[] = [author.name];
+    if (author.role) parts.push(author.role);
+    if (author.churchName) parts.push(author.churchName);
+    if (author.phone) parts.push(`Tel: ${author.phone}`);
+    if (author.email) parts.push(author.email);
+    return parts.join(' · ');
+  }
+
+  private exportMarkdown(
+    teaching: Teaching,
+    series?: Series | null,
+    author?: MinisterProfile | null,
+  ): ExportedDocument {
     const lines: string[] = [`# ${teaching.title}`, ''];
+    const authorLine = this.formatAuthorLine(author);
+    if (authorLine) lines.push(`- **Autor:** ${authorLine}`);
     if (series) lines.push(`- **Serie:** ${series.title}`);
     if (teaching.preachDate) lines.push(`- **Fecha de predicación:** ${teaching.preachDate}`);
     if (teaching.biblicalReferences.length > 0) {
@@ -133,12 +151,15 @@ export class DocumentExporter implements IDocumentExporter {
   private async exportDocx(
     teaching: Teaching,
     series?: Series | null,
+    author?: MinisterProfile | null,
   ): Promise<ExportedDocument> {
     const children: Paragraph[] = [
       new Paragraph({ text: teaching.title, heading: HeadingLevel.TITLE }),
     ];
 
     const metaParts: string[] = [];
+    const authorLine = this.formatAuthorLine(author);
+    if (authorLine) metaParts.push(`Autor: ${authorLine}`);
     if (series) metaParts.push(`Serie: ${series.title}`);
     if (teaching.preachDate) metaParts.push(`Fecha: ${teaching.preachDate}`);
     if (teaching.biblicalReferences.length > 0) {
@@ -191,7 +212,11 @@ export class DocumentExporter implements IDocumentExporter {
     };
   }
 
-  private exportPrintableHtml(teaching: Teaching, series?: Series | null): ExportedDocument {
+  private exportPrintableHtml(
+    teaching: Teaching,
+    series?: Series | null,
+    author?: MinisterProfile | null,
+  ): ExportedDocument {
     const bodyHtml = parseHtmlToBlocks(teaching.content)
       .map((block) => {
         const safe = escapeHtml(block.text);
@@ -214,6 +239,21 @@ export class DocumentExporter implements IDocumentExporter {
       metaItems.push(`<span><strong>Pasajes:</strong> ${refs}</span>`);
     }
 
+    const authorBlocks: string[] = [];
+    if (author) {
+      const primary = [author.name, author.role].filter(Boolean).map((v) => escapeHtml(String(v))).join(' — ');
+      const contact = [author.churchName, author.phone ? `Tel: ${author.phone}` : null, author.email]
+        .filter(Boolean)
+        .map((v) => escapeHtml(String(v)))
+        .join(' · ');
+      authorBlocks.push(`<div class="author-card">`);
+      authorBlocks.push(`<div class="author-name"><strong>Autor:</strong> ${primary}</div>`);
+      if (contact) {
+        authorBlocks.push(`<div class="author-contact">${contact}</div>`);
+      }
+      authorBlocks.push(`</div>`);
+    }
+
     const html = `<!doctype html>
 <html lang="es">
 <head>
@@ -221,8 +261,12 @@ export class DocumentExporter implements IDocumentExporter {
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';" />
   <title>${escapeHtml(teaching.title)}</title>
   <style>
-    body { font-family: Georgia, serif; max-width: 740px; margin: 2rem auto; color: #1f2937; line-height: 1.65; }
-    h1 { font-size: 1.85rem; margin-bottom: 0.5rem; color: #0f172a; }
+    @page { size: A4; margin: 18mm; }
+    body { font-family: Georgia, serif; max-width: 210mm; margin: 1.5rem auto; color: #1f2937; line-height: 1.65; }
+    h1 { font-size: 1.85rem; margin: 0 0 0.5rem; color: #0f172a; }
+    .author-card { background: #f8fafc; border-left: 3px solid #0f766e; padding: 0.6rem 0.9rem; margin-bottom: 1rem; font-family: system-ui, sans-serif; font-size: 0.85rem; color: #334155; }
+    .author-name { font-size: 0.9rem; color: #0f172a; }
+    .author-contact { margin-top: 0.15rem; color: #475569; }
     .meta { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.9rem; color: #475569; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.75rem; margin-bottom: 1.5rem; }
     blockquote { border-left: 3px solid #0f766e; padding-left: 1rem; color: #334155; font-style: italic; }
     @media print { body { margin: 0; max-width: none; } }
@@ -230,6 +274,7 @@ export class DocumentExporter implements IDocumentExporter {
 </head>
 <body>
   <h1>${escapeHtml(teaching.title)}</h1>
+  ${authorBlocks.join('\n  ')}
   <div class="meta">${metaItems.join('')}</div>
   ${teaching.summary ? `<p><em>${escapeHtml(teaching.summary)}</em></p>` : ''}
   ${bodyHtml}

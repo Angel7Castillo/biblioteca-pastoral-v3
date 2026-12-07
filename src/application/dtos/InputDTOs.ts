@@ -9,6 +9,8 @@ export const CreateProfileInputSchema = z.object({
   name: z.string().trim().min(2).max(100),
   churchName: z.string().trim().max(150).nullable().optional(),
   role: z.string().trim().max(100).nullable().optional(),
+  phone: z.string().trim().max(40).nullable().optional(),
+  email: z.string().trim().max(120).nullable().optional(),
   avatarColor: z.string().trim().regex(HEX_COLOR).optional(),
 });
 
@@ -17,6 +19,8 @@ export const UpdateProfileInputSchema = z.object({
   name: z.string().trim().min(2).max(100).optional(),
   churchName: z.string().trim().max(150).nullable().optional(),
   role: z.string().trim().max(100).nullable().optional(),
+  phone: z.string().trim().max(40).nullable().optional(),
+  email: z.string().trim().max(120).nullable().optional(),
   avatarColor: z.string().trim().regex(HEX_COLOR).optional(),
 });
 

@@ -1,3 +1,4 @@
+import { MinisterProfile } from '@domain/entities/MinisterProfile';
 import { Series } from '@domain/entities/Series';
 import { Teaching } from '@domain/entities/Teaching';
 
@@ -14,5 +15,6 @@ export interface IDocumentExporter {
     teaching: Teaching,
     format: ExportFormat,
     series?: Series | null,
+    author?: MinisterProfile | null,
   ): Promise<ExportedDocument>;
 }

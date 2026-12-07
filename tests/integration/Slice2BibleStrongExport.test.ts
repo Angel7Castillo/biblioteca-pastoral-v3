@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { BibleRef } from '@domain/value-objects/BibleRef';
+import { MinisterProfile } from '@domain/entities/MinisterProfile';
 import { Series } from '@domain/entities/Series';
 import { Teaching } from '@domain/entities/Teaching';
 import { OfflineRvr1909BibleAdapter } from '@infrastructure/bibles/OfflineRvr1909BibleAdapter';
@@ -115,9 +116,24 @@ describe('Slice 2 — Biblia Offline/Híbrida, Strong y Exportación (HU-04 & HU
     expect(bytes[0]).toBe(0x50);
     expect(bytes[1]).toBe(0x4b);
 
-    const printable = await exporter.exportTeaching(teaching, 'pdf', series);
+    const author = MinisterProfile.create({
+      id: 'usr-1',
+      name: 'Pastor Juan Pérez',
+      role: 'Pastor Principal',
+      churchName: 'Iglesia Gracia Viva',
+      phone: '+54 9 11 5555-1234',
+      email: 'pastor@iglesia.org',
+      createdAt: '2026-12-07T00:00:00Z',
+      updatedAt: '2026-12-07T00:00:00Z',
+    });
+
+    const printable = await exporter.exportTeaching(teaching, 'pdf', series, author);
     expect(typeof printable.data).toBe('string');
     expect(printable.data).not.toContain('<script>');
+    expect(printable.data).toContain('@page { size: A4;');
+    expect(printable.data).toContain('Pastor Juan Pérez');
+    expect(printable.data).toContain('Iglesia Gracia Viva');
+    expect(printable.data).toContain('pastor@iglesia.org');
     expect(printable.data).toContain('&lt;script&gt;');
 
     expect(sanitizeFileName('   ***   ', 'md')).toBe('bosquejo_pastoral.md');

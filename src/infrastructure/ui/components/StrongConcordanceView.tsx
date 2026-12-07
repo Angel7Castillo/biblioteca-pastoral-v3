@@ -1,15 +1,25 @@
 import React, { useState } from 'react';
 import { Languages, PlusCircle, Search } from 'lucide-react';
 import { StrongEntry } from '@domain/entities/StrongEntry';
+import { Teaching } from '@domain/entities/Teaching';
 import { IStrongConcordanceRepository } from '@application/ports/IStrongConcordanceRepository';
+import { TargetTeachingBar } from './TargetTeachingBar';
 
 interface StrongConcordanceViewProps {
   readonly strongRepo: IStrongConcordanceRepository;
+  readonly teachings: readonly Teaching[];
+  readonly selectedTeachingId: string;
+  readonly onSelectTeachingId: (id: string) => void;
+  readonly onCreateTeaching: () => void;
   readonly onInsertStrong?: (formattedHtml: string) => void;
 }
 
 export const StrongConcordanceView: React.FC<StrongConcordanceViewProps> = ({
   strongRepo,
+  teachings,
+  selectedTeachingId,
+  onSelectTeachingId,
+  onCreateTeaching,
   onInsertStrong,
 }) => {
   const [query, setQuery] = useState<string>('G26');
@@ -41,6 +51,13 @@ export const StrongConcordanceView: React.FC<StrongConcordanceViewProps> = ({
           Busca por código Strong (ej. G26, H430), transliteración (agape, shalom) o término en español.
         </p>
       </div>
+
+      <TargetTeachingBar
+        teachings={teachings}
+        selectedTeachingId={selectedTeachingId}
+        onSelectTeachingId={onSelectTeachingId}
+        onCreateTeaching={onCreateTeaching}
+      />
 
       <form onSubmit={handleSearch} className="flex flex-wrap gap-2">
         <div className="relative flex-1 min-w-[220px]">

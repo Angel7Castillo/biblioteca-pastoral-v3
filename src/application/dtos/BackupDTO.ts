@@ -8,6 +8,8 @@ export const BackupV3ProfileSchema = z.object({
   name: z.string().trim().min(2).max(100),
   churchName: z.string().nullable().optional(),
   role: z.string().nullable().optional(),
+  phone: z.string().nullable().optional(),
+  email: z.string().nullable().optional(),
   avatarColor: z.string().optional(),
   createdAt: z.string().optional(),
   updatedAt: z.string().optional(),
