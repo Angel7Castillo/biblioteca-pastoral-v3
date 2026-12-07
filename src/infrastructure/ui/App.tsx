@@ -32,15 +32,15 @@ import { StrongConcordanceView } from './components/StrongConcordanceView';
 import { BibleNotesView } from './components/BibleNotesView';
 import { BackupAndProfilesView } from './components/BackupAndProfilesView';
 import { PulpitModeView } from './components/PulpitModeView';
+import { ActiveTab, DesktopSidebar, MobileBottomNav, NavItem } from './components/AppNavigation';
 import { downloadExportedDocument, openPrintableDocument, sanitizeHtml } from './utils/sanitize';
-
-type ActiveTab = 'teachings' | 'series' | 'calendar' | 'bible' | 'strong' | 'notes' | 'backup';
 
 export const App: React.FC = () => {
   const [container, setContainer] = useState<AppContainer | null>(null);
   const [bootError, setBootError] = useState<string | null>(null);
   const [locale, setLocale] = useState<SupportedLocale>(loadSavedLocale);
   const [darkMode, setDarkMode] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [activeTab, setActiveTab] = useState<ActiveTab>('teachings');
 
   const [profiles, setProfiles] = useState<readonly MinisterProfile[]>([]);
@@ -202,7 +202,7 @@ export const App: React.FC = () => {
     );
   }
 
-  const navItems: readonly { id: ActiveTab; label: string; icon: React.ReactNode }[] = [
+  const navItems: readonly NavItem[] = [
     { id: 'teachings', label: t.nav.teachings, icon: <FileText className="h-4 w-4" /> },
     { id: 'series', label: t.nav.series, icon: <FolderKanban className="h-4 w-4" /> },
     { id: 'calendar', label: t.nav.calendar, icon: <Calendar className="h-4 w-4" /> },
@@ -213,21 +213,21 @@ export const App: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100">
-      <header className="sticky top-0 z-30 border-b border-stone-200 bg-white/90 backdrop-blur dark:border-stone-800 dark:bg-stone-900/90">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-600 font-serif text-lg font-bold text-white shadow-sm">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100">
+      <header className="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur dark:border-stone-800 dark:bg-stone-900/95">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-600 font-serif text-lg font-bold text-white shadow-sm">
               BP
             </span>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="text-base font-bold leading-tight">{t.appName}</h1>
-                <span className="hidden rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-teal-700 sm:inline dark:bg-teal-950 dark:text-teal-300">
+                <h1 className="truncate text-base font-bold leading-tight">{t.appName}</h1>
+                <span className="hidden shrink-0 rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-teal-700 sm:inline dark:bg-teal-950 dark:text-teal-300">
                   {t.freeBadge}
                 </span>
               </div>
-              <p className="text-xs text-stone-500 dark:text-stone-400">{t.tagline}</p>
+              <p className="hidden truncate text-xs text-stone-500 sm:block dark:text-stone-400">{t.tagline}</p>
             </div>
           </div>
 
@@ -236,7 +236,7 @@ export const App: React.FC = () => {
               aria-label={t.actions.switchProfile}
               value={activeProfileId}
               onChange={(e) => setActiveProfileId(e.target.value)}
-              className="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium dark:border-stone-700 dark:bg-stone-800"
+              className="max-w-[140px] truncate rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium sm:max-w-none dark:border-stone-700 dark:bg-stone-800"
             >
               {profiles.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -268,27 +268,20 @@ export const App: React.FC = () => {
             </button>
           </div>
         </div>
-
-        <nav aria-label="Navegación principal" className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 pb-2">
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setActiveTab(item.id)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition ${
-                activeTab === item.id
-                  ? 'bg-teal-600 text-white shadow-sm'
-                  : 'text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800'
-              }`}
-            >
-              {item.icon}
-              {item.label}
-            </button>
-          ))}
-        </nav>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-6">
+      <div className="flex min-w-0 flex-1">
+        <DesktopSidebar
+          items={navItems}
+          activeTab={activeTab}
+          collapsed={sidebarCollapsed}
+          locale={locale}
+          onSelectTab={setActiveTab}
+          onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
+        />
+
+        <div className="flex min-w-0 flex-1 flex-col">
+          <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">
         {activeTab === 'teachings' && (
           <TeachingsWorkspaceView
             teachings={teachings}
@@ -404,11 +397,20 @@ export const App: React.FC = () => {
             }}
           />
         )}
-      </main>
+          </main>
 
-      <footer className="mt-12 border-t border-stone-200 py-6 text-center text-xs text-stone-500 dark:border-stone-800 dark:text-stone-400">
-        Biblioteca Pastoral v3 · Tech Service — Desarrollo de Aplicaciones · Ángel Castillo · 100% Libre y Gratuito para la Obra Cristiana (Romanos 12:6-8)
-      </footer>
+          <footer className="mt-12 border-t border-stone-200 px-4 py-6 pb-20 text-center text-xs text-stone-500 md:pb-6 dark:border-stone-800 dark:text-stone-400">
+            Biblioteca Pastoral v3 · Tech Service — Desarrollo de Aplicaciones · Ángel Castillo · 100% Libre y Gratuito para la Obra Cristiana (Romanos 12:6-8)
+          </footer>
+        </div>
+      </div>
+
+      <MobileBottomNav
+        items={navItems}
+        activeTab={activeTab}
+        locale={locale}
+        onSelectTab={setActiveTab}
+      />
 
       {pulpitTeaching && (
         <PulpitModeView

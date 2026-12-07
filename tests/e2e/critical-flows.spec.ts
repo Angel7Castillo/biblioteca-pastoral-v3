@@ -68,4 +68,43 @@ test.describe('Biblioteca Pastoral v3 — Flujos Críticos E2E', () => {
 
     expect(consoleErrors).toEqual([]);
   });
+
+  test('navegación responsive sin scroll horizontal: sidebar colapsable en escritorio y bottom bar con "Más" en móvil', async ({ page }) => {
+    const consoleErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+
+    // Escritorio: sidebar colapsable y cero scroll horizontal
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'Biblioteca Pastoral v3' })).toBeVisible();
+
+    const collapseBtn = page.getByRole('button', { name: /Contraer menú lateral/i });
+    await expect(collapseBtn).toBeVisible();
+    await collapseBtn.click();
+    await expect(page.getByRole('button', { name: /Expandir menú lateral/i })).toBeVisible();
+
+    const desktopOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(desktopOverflow).toBe(false);
+
+    // Móvil: bottom bar fija + menú "Más" sin scroll horizontal
+    await page.setViewportSize({ width: 375, height: 812 });
+    const moreBtn = page.getByRole('button', { name: /^Más$/i });
+    await expect(moreBtn).toBeVisible();
+    await moreBtn.click();
+
+    const dialog = page.getByRole('dialog', { name: /Más secciones/i });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: /^Series$/i }).click();
+    await expect(dialog).not.toBeVisible();
+
+    const mobileOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(mobileOverflow).toBe(false);
+    expect(consoleErrors).toEqual([]);
+  });
 });
