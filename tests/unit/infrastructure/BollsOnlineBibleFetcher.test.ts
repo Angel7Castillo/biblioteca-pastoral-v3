@@ -3,6 +3,7 @@ import {
   BollsOnlineBibleFetcher,
   sanitizeApiVerseText,
 } from '@infrastructure/bibles/BollsOnlineBibleFetcher';
+import { OfflineRvr1909BibleAdapter } from '@infrastructure/bibles/OfflineRvr1909BibleAdapter';
 
 describe('BollsOnlineBibleFetcher', () => {
   it('sanitiza HTML/XSS (incluso entidades codificadas) y etiquetas Strong <S>...</S>', () => {
@@ -52,5 +53,25 @@ describe('BollsOnlineBibleFetcher', () => {
     expect(await fetcher.fetchChapter('LibroInexistente', 1, 'RVR1960')).toEqual([]);
     expect(await fetcher.fetchChapter('Juan', 3, 'UNKNOWN_VER')).toEqual([]);
     expect(mockFetch).not.toHaveBeenCalled();
+  });
+
+  it('OfflineRvr1909BibleAdapter limpia la promesa cacheada si falla la primera carga y reintenta con éxito', async () => {
+    let attempts = 0;
+    const spy = vi.fn();
+    const flakyLoader = async <T,>(): Promise<T> => {
+      attempts += 1;
+      spy();
+      if (attempts === 1) {
+        throw new Error('Failed to fetch');
+      }
+      return [{ abbrev: 'gn', name: 'Génesis', chapters: [['En el principio crió Dios los cielos y la tierra.']] }] as T;
+    };
+
+    const adapter = new OfflineRvr1909BibleAdapter(flakyLoader);
+    await expect(adapter.getChapter('Génesis', 1, 'RVR1909')).rejects.toThrow('Failed to fetch');
+
+    const recovered = await adapter.getChapter('Génesis', 1, 'RVR1909');
+    expect(recovered.verses[0]?.text).toContain('En el principio');
+    expect(spy).toHaveBeenCalledTimes(2);
   });
 });

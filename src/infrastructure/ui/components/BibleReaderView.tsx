@@ -41,7 +41,11 @@ export const BibleReaderView: React.FC<BibleReaderViewProps> = ({
         }
       })
       .catch((err: unknown) => {
-        if (active) setError(err instanceof Error ? err.message : 'Error cargando capítulo.');
+        if (active) {
+          setVerses([]);
+          setUsedFallback(false);
+          setError(err instanceof Error ? err.message : 'Error cargando capítulo.');
+        }
       })
       .finally(() => {
         if (active) setLoading(false);

@@ -43,10 +43,15 @@ export class OfflineRvr1909BibleAdapter implements IBibleRepository {
   private async ensureLoaded(): Promise<readonly RawBibleBook[]> {
     if (this.books) return this.books;
     if (!this.loadPromise) {
-      this.loadPromise = this.loader<readonly RawBibleBook[]>('es_rvr1909.json').then((data) => {
-        this.books = data;
-        return data;
-      });
+      this.loadPromise = this.loader<readonly RawBibleBook[]>('es_rvr1909.json')
+        .then((data) => {
+          this.books = data;
+          return data;
+        })
+        .catch((err: unknown) => {
+          this.loadPromise = null;
+          throw err;
+        });
     }
     return this.loadPromise;
   }
