@@ -50,8 +50,23 @@ describe('Fase 6 — Portal Web, Encuesta y Seguridad de /m3tr1c4s', () => {
     expect(html).toContain('https://apps.microsoft.com/detail/EXAMPLE');
     expect(html).toContain('Probar Demo en Línea');
     expect(html).toContain('/app');
+    expect(html).toContain('Hermenéutica');
+    expect(html).toContain('Homilética');
+    expect(html).toContain('puente');
+    expect(html).toContain('/theme.js');
+    expect(html).toContain('id="themeToggleBtn"');
     expect(html.toLowerCase()).not.toContain('android');
     expect(html.toLowerCase()).not.toContain('google play');
+
+    const surveyResp = await fetch(`${baseUrl}/encuesta`);
+    expect(surveyResp.status).toBe(200);
+    const surveyHtml = await surveyResp.text();
+    expect(surveyHtml).toContain('/theme.js');
+    expect(surveyHtml).toContain('id="themeToggleBtn"');
+
+    const themeJsResp = await fetch(`${baseUrl}/theme.js`);
+    expect(themeJsResp.status).toBe(200);
+    expect(await themeJsResp.text()).toContain("bp_portal_theme");
   });
 
   it('protege /api/metrics con token por variable de entorno y valida /api/encuesta/submit', async () => {

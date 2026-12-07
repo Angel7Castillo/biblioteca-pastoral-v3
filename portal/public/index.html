@@ -6,6 +6,7 @@
   <meta name="description" content="Biblioteca Pastoral — Suite pastoral Offline-First 100% libre y gratuita para Windows (Microsoft Store) y demo interactiva en línea. Tech Service — Desarrollo de Aplicaciones · Ángel Castillo." />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="stylesheet" href="/styles.css" />
+  <script src="/theme.js"></script>
   <title>Biblioteca Pastoral — Suite Pastoral Libre y Gratuita</title>
 </head>
 <body>
@@ -16,11 +17,15 @@
         <span>Biblioteca Pastoral</span>
       </a>
       <nav class="nav-links" aria-label="Navegación principal">
+        <a class="btn btn-outline" href="#hermeneutica-homiletica">Hermenéutica y Homilética</a>
         <a class="btn btn-outline" href="/encuesta">Encuesta</a>
         <a class="btn btn-gold" href="/app">Probar Demo en Línea</a>
         <a class="btn btn-primary btn-store-microsoft" href="__MS_STORE_URL__" target="_blank" rel="noopener noreferrer">
-          Descargar en Microsoft Store
+          Microsoft Store
         </a>
+        <button type="button" id="themeToggleBtn" class="btn btn-theme-toggle" aria-pressed="false" aria-label="Cambiar a modo oscuro">
+          🌙 Modo oscuro
+        </button>
       </nav>
     </div>
   </header>
@@ -30,8 +35,8 @@
       <span class="pill">100% Libre y Gratuito para la Obra Cristiana · Privacidad Local</span>
       <h1>Estudio bíblico, exégesis Strong y preparación de sermones sin conexión</h1>
       <p>
-        Diseñada para pastores, maestros y predicadores. Trabaja con Biblia RVR1909 offline,
-        Concordancia Strong, series homiléticas, calendario de predicación, Modo Púlpito y exportación PDF en A4.
+        Diseñada para pastores, maestros y predicadores. Trabaja con Biblia y Diccionario Strong sin internet,
+        series homiléticas, calendario de predicación, Modo Púlpito y exportación directa a PDF en A4.
       </p>
       <div class="cta-row">
         <a class="btn btn-primary btn-store-microsoft" href="__MS_STORE_URL__" target="_blank" rel="noopener noreferrer">
@@ -47,11 +52,66 @@
       </p>
     </section>
 
+    <section id="hermeneutica-homiletica" class="section" aria-label="El Puente Pastoral: Hermenéutica y Homilética">
+      <div class="bridge-shell">
+        <div class="section-header">
+          <span class="kicker">El Puente Pastoral · Hermenéutica y Homilética</span>
+          <h2 class="section-title">Los pastores son el puente entre la Escritura y la congregación</h2>
+          <p class="section-subtitle">
+            Todo ministro de la Palabra cumple un llamado doble: comprender con fidelidad el texto bíblico en su contexto original
+            y exponerlo con claridad para edificar vidas. <strong>Biblioteca Pastoral</strong> es una herramienta creada para acompañarte en esa función,
+            uniendo la investigación bíblica y la redacción homilética en un solo espacio ordenado y privado.
+          </p>
+        </div>
+
+        <div class="hh-grid">
+          <article class="hh-card">
+            <span class="hh-step">Etapa I · Desde la Mesa de Estudio</span>
+            <h3>Hermenéutica Bíblica (Exégesis)</h3>
+            <div class="hh-subtitle">Comprensión fiel del texto bíblico en su contexto original</div>
+            <p class="hh-desc">
+              Te ayuda a responder con rigor a la pregunta <em>«¿Qué dice la Escritura y cuál es el sentido del pasaje?»</em>
+              sin tener que saltar entre múltiples programas ni depender de conexión a internet.
+            </p>
+            <ul class="hh-list">
+              <li><strong>Biblia Integrada Sin Conexión:</strong> Lectura ágil del canon completo, búsqueda instantánea y consulta multiversión.</li>
+              <li><strong>Diccionario y Concordancia Strong:</strong> Raíces hebreas y griegas, transliteraciones y definiciones léxicas disponibles offline.</li>
+              <li><strong>Notas Exegéticas por Versículo:</strong> Guarda observaciones históricas, doctrinales y referencias cruzadas vinculadas a cada pasaje.</li>
+            </ul>
+          </article>
+
+          <article class="hh-card">
+            <span class="hh-step">Etapa II · Desde el Atril Ministerial</span>
+            <h3>Homilética Pastoral (Proclamación)</h3>
+            <div class="hh-subtitle">Estructuración ordenada y exposición clara de la enseñanza</div>
+            <p class="hh-desc">
+              Organiza el fruto de tu estudio en un bosquejo claro y edificante, ayudándote a responder
+              <em>«¿Cómo expongo esta verdad a la congregación de forma fiel y comprensible?»</em>.
+            </p>
+            <ul class="hh-list">
+              <li><strong>Editor de Bosquejos, Series y Calendario:</strong> Redacta divisiones, ilustraciones y aplicaciones e inserta citas bíblicas en un clic.</li>
+              <li><strong>Modo Púlpito de Alta Legibilidad:</strong> Vista limpia a pantalla completa con temas Claro, Oscuro y Sepia para el momento de predicar.</li>
+              <li><strong>Exportación Directa a PDF A4:</strong> Genera documentos listos para imprimir con formato sobrio y los datos del predicador.</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="hh-synthesis-bar">
+          <span class="hh-synthesis-quote">«Escudriñar con rigor para comprender la Verdad; estructurar con orden para edificar vidas.»</span>
+          <span class="hh-synthesis-meta">Una herramienta al servicio del puente pastoral · Romanos 12:6-8</span>
+        </div>
+      </div>
+    </section>
+
     <section class="section" aria-label="Características principales">
+      <div class="section-header">
+        <span class="kicker">Capacidades del Sistema</span>
+        <h2 class="section-title">Diseñada para la labor pastoral semanal</h2>
+      </div>
       <div class="grid">
         <article class="card">
           <h3>Biblia Offline + Multiversión</h3>
-          <p>Reina-Valera 1909 integrada 100% sin internet, búsqueda instantánea e inserción directa de pasajes en el bosquejo activo.</p>
+          <p>Biblia integrada 100% sin internet, búsqueda instantánea e inserción directa de pasajes en el bosquejo activo.</p>
         </article>
         <article class="card">
           <h3>Concordancia Strong</h3>
@@ -71,8 +131,8 @@
     <section class="section">
       <div class="store-banner">
         <div>
-          <h2 style="margin:0 0 0.4rem;">Disponible oficialmente en Microsoft Store</h2>
-          <p style="margin:0;color:var(--slate-300);max-width:620px;">
+          <h2>Disponible oficialmente en Microsoft Store</h2>
+          <p>
             Instalación verificada para Windows con firma digital de Microsoft, actualizaciones automáticas y base de datos 100% local en tu computadora.
           </p>
         </div>

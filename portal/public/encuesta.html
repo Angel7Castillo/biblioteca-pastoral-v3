@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="stylesheet" href="/styles.css" />
+  <script src="/theme.js"></script>
   <title>Encuesta de Investigación Ministerial — Biblioteca Pastoral</title>
 </head>
 <body>
@@ -14,9 +15,12 @@
         <img src="/favicon.png" alt="Escudo Biblioteca Pastoral" />
         <span>Biblioteca Pastoral</span>
       </a>
-      <nav class="nav-links">
+      <nav class="nav-links" aria-label="Navegación principal">
         <a class="btn btn-outline" href="/">Inicio</a>
         <a class="btn btn-gold" href="/app">Probar Demo en Línea</a>
+        <button type="button" id="themeToggleBtn" class="btn btn-theme-toggle" aria-pressed="false" aria-label="Cambiar a modo oscuro">
+          🌙 Modo oscuro
+        </button>
       </nav>
     </div>
   </header>
