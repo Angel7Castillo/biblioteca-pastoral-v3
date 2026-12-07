@@ -63,6 +63,12 @@ test.describe('Biblioteca Pastoral v3 — Flujos Críticos E2E', () => {
     await page.getByRole('button', { name: /Guardar/i }).click();
     await expect(page.getByRole('status')).toBeVisible();
 
+    // 1c. Verificar descarga directa de archivo PDF real en A4
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: /PDF \(A4\)/i }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toMatch(/^El_Buen_Pastor_E2E.*\.pdf$/i);
+
     // Volver a la vista Lista independiente y verificar que aparece el bosquejo
     await page.getByRole('button', { name: /Volver a bosquejos/i }).click();
     await expect(page.getByText('El Buen Pastor E2E').first()).toBeVisible();

@@ -127,14 +127,17 @@ describe('Slice 2 — Biblia Offline/Híbrida, Strong y Exportación (HU-04 & HU
       updatedAt: '2026-12-07T00:00:00Z',
     });
 
-    const printable = await exporter.exportTeaching(teaching, 'pdf', series, author);
-    expect(typeof printable.data).toBe('string');
-    expect(printable.data).not.toContain('<script>');
-    expect(printable.data).toContain('@page { size: A4;');
-    expect(printable.data).toContain('Pastor Juan Pérez');
-    expect(printable.data).toContain('Iglesia Gracia Viva');
-    expect(printable.data).toContain('pastor@iglesia.org');
-    expect(printable.data).toContain('&lt;script&gt;');
+    const pdfDoc = await exporter.exportTeaching(teaching, 'pdf', series, author);
+    expect(pdfDoc.fileName).toMatch(/\.pdf$/);
+    expect(pdfDoc.fileName).not.toMatch(/[\\/:*?"<>|]/);
+    expect(pdfDoc.mimeType).toBe('application/pdf');
+    expect(pdfDoc.data).toBeInstanceOf(Uint8Array);
+    const pdfText = new TextDecoder('latin1').decode(pdfDoc.data as Uint8Array);
+    expect(pdfText.startsWith('%PDF-')).toBe(true);
+    expect(pdfText).toContain('Pastor Juan');
+    expect(pdfText).toContain('Iglesia Gracia Viva');
+    expect(pdfText).toContain('pastor@iglesia.org');
+    expect(pdfText).toContain('Biblioteca Pastoral');
 
     expect(sanitizeFileName('   ***   ', 'md')).toBe('bosquejo_pastoral.md');
   });

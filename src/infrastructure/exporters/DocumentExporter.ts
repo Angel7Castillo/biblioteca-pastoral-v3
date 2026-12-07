@@ -7,6 +7,7 @@ import {
   ExportFormat,
   IDocumentExporter,
 } from '@application/ports/IDocumentExporter';
+import { buildTeachingA4Pdf, PdfContentBlock } from './PdfA4Builder';
 
 const INVALID_FILENAME_CHARS = /[\\/:*?"<>|]+/g;
 
@@ -20,19 +21,7 @@ export function sanitizeFileName(rawTitle: string, extension: string): string {
   return `${base}.${extension}`;
 }
 
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-interface ContentBlock {
-  readonly kind: 'h1' | 'h2' | 'h3' | 'quote' | 'bullet' | 'paragraph';
-  readonly text: string;
-}
+type ContentBlock = PdfContentBlock;
 
 function decodeBasicEntities(input: string): string {
   return input
@@ -95,7 +84,7 @@ export class DocumentExporter implements IDocumentExporter {
     if (format === 'docx') {
       return this.exportDocx(teaching, series, author);
     }
-    return this.exportPrintableHtml(teaching, series, author);
+    return this.exportPdfA4(teaching, series, author);
   }
 
   private formatAuthorLine(author?: MinisterProfile | null): string | null {
@@ -212,79 +201,17 @@ export class DocumentExporter implements IDocumentExporter {
     };
   }
 
-  private exportPrintableHtml(
+  private exportPdfA4(
     teaching: Teaching,
     series?: Series | null,
     author?: MinisterProfile | null,
   ): ExportedDocument {
-    const bodyHtml = parseHtmlToBlocks(teaching.content)
-      .map((block) => {
-        const safe = escapeHtml(block.text);
-        if (block.kind === 'h1') return `<h1>${safe}</h1>`;
-        if (block.kind === 'h2') return `<h2>${safe}</h2>`;
-        if (block.kind === 'h3') return `<h3>${safe}</h3>`;
-        if (block.kind === 'quote') return `<blockquote>${safe}</blockquote>`;
-        if (block.kind === 'bullet') return `<ul><li>${safe}</li></ul>`;
-        return `<p>${safe}</p>`;
-      })
-      .join('\n');
-
-    const metaItems: string[] = [];
-    if (series) metaItems.push(`<span><strong>Serie:</strong> ${escapeHtml(series.title)}</span>`);
-    if (teaching.preachDate) {
-      metaItems.push(`<span><strong>Fecha:</strong> ${escapeHtml(teaching.preachDate)}</span>`);
-    }
-    if (teaching.biblicalReferences.length > 0) {
-      const refs = teaching.biblicalReferences.map((r) => escapeHtml(r.toCanonical())).join(', ');
-      metaItems.push(`<span><strong>Pasajes:</strong> ${refs}</span>`);
-    }
-
-    const authorBlocks: string[] = [];
-    if (author) {
-      const primary = [author.name, author.role].filter(Boolean).map((v) => escapeHtml(String(v))).join(' — ');
-      const contact = [author.churchName, author.phone ? `Tel: ${author.phone}` : null, author.email]
-        .filter(Boolean)
-        .map((v) => escapeHtml(String(v)))
-        .join(' · ');
-      authorBlocks.push(`<div class="author-card">`);
-      authorBlocks.push(`<div class="author-name"><strong>Autor:</strong> ${primary}</div>`);
-      if (contact) {
-        authorBlocks.push(`<div class="author-contact">${contact}</div>`);
-      }
-      authorBlocks.push(`</div>`);
-    }
-
-    const html = `<!doctype html>
-<html lang="es">
-<head>
-  <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';" />
-  <title>${escapeHtml(teaching.title)}</title>
-  <style>
-    @page { size: A4; margin: 18mm; }
-    body { font-family: Georgia, serif; max-width: 210mm; margin: 1.5rem auto; color: #1f2937; line-height: 1.65; }
-    h1 { font-size: 1.85rem; margin: 0 0 0.5rem; color: #0f172a; }
-    .author-card { background: #f8fafc; border-left: 3px solid #1e3a8a; padding: 0.6rem 0.9rem; margin-bottom: 1rem; font-family: system-ui, sans-serif; font-size: 0.85rem; color: #334155; }
-    .author-name { font-size: 0.9rem; color: #0f172a; }
-    .author-contact { margin-top: 0.15rem; color: #475569; }
-    .meta { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.9rem; color: #475569; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.75rem; margin-bottom: 1.5rem; }
-    blockquote { border-left: 3px solid #b45309; background: #fffbeb; padding: 0.5rem 1rem; color: #334155; font-style: italic; }
-    @media print { body { margin: 0; max-width: none; } }
-  </style>
-</head>
-<body>
-  <h1>${escapeHtml(teaching.title)}</h1>
-  ${authorBlocks.join('\n  ')}
-  <div class="meta">${metaItems.join('')}</div>
-  ${teaching.summary ? `<p><em>${escapeHtml(teaching.summary)}</em></p>` : ''}
-  ${bodyHtml}
-</body>
-</html>`;
-
+    const blocks = parseHtmlToBlocks(teaching.content);
+    const pdfBytes = buildTeachingA4Pdf(teaching, blocks, series, author);
     return {
-      fileName: sanitizeFileName(teaching.title, 'html'),
-      mimeType: 'text/html;charset=utf-8',
-      data: html,
+      fileName: sanitizeFileName(teaching.title, 'pdf'),
+      mimeType: 'application/pdf',
+      data: pdfBytes,
     };
   }
 }

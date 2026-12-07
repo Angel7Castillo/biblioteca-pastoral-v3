@@ -35,7 +35,7 @@ import { BackupAndProfilesView } from './components/BackupAndProfilesView';
 import { PulpitModeView } from './components/PulpitModeView';
 import { ProfileEditorModal } from './components/ProfileEditorModal';
 import { ActiveTab, DesktopSidebar, MobileBottomNav, NavItem } from './components/AppNavigation';
-import { downloadExportedDocument, openPrintableDocument, sanitizeHtml } from './utils/sanitize';
+import { downloadExportedDocument, sanitizeHtml } from './utils/sanitize';
 
 export const App: React.FC = () => {
   const [container, setContainer] = useState<AppContainer | null>(null);
@@ -188,10 +188,6 @@ export const App: React.FC = () => {
     if (!container) return;
     const series = seriesList.find((s) => s.id === teaching.seriesId) ?? null;
     const exported = await container.exporter.exportTeaching(teaching, format, series, activeProfile);
-    if (format === 'pdf' && typeof exported.data === 'string') {
-      openPrintableDocument(exported.data);
-      return;
-    }
     downloadExportedDocument(exported);
   };
 
