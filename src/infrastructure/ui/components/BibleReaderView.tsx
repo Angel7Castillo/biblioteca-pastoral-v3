@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { BookOpen, PlusCircle, Search, StickyNote } from 'lucide-react';
+import { BookOpen, Globe, HardDrive, PlusCircle, Search, StickyNote } from 'lucide-react';
+import { BIBLE_VERSION_CATALOG, OFFLINE_DEFAULT_VERSION } from '@domain/value-objects/BibleVersion';
 import { BibleVerseRecord, IBibleRepository } from '@application/ports/IBibleRepository';
 import { BIBLE_BOOKS } from '@infrastructure/bibles/bibleBooks';
 
@@ -16,20 +17,28 @@ export const BibleReaderView: React.FC<BibleReaderViewProps> = ({
 }) => {
   const [selectedBook, setSelectedBook] = useState<string>('Juan');
   const [chapter, setChapter] = useState<number>(3);
+  const [selectedVersion, setSelectedVersion] = useState<string>(OFFLINE_DEFAULT_VERSION);
+  const [usedFallback, setUsedFallback] = useState<boolean>(false);
   const [verses, setVerses] = useState<readonly BibleVerseRecord[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [searchResults, setSearchResults] = useState<readonly BibleVerseRecord[] | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
+  const activeVersionMeta =
+    BIBLE_VERSION_CATALOG.find((v) => v.code === selectedVersion) ?? BIBLE_VERSION_CATALOG[0]!;
+
   useEffect(() => {
     let active = true;
     setLoading(true);
     setError(null);
     bibleRepo
-      .getChapter(selectedBook, chapter, 'RVR1909')
+      .getChapter(selectedBook, chapter, selectedVersion)
       .then((res) => {
-        if (active) setVerses(res.verses);
+        if (active) {
+          setVerses(res.verses);
+          setUsedFallback(res.usedFallback);
+        }
       })
       .catch((err: unknown) => {
         if (active) setError(err instanceof Error ? err.message : 'Error cargando capítulo.');
@@ -40,7 +49,7 @@ export const BibleReaderView: React.FC<BibleReaderViewProps> = ({
     return () => {
       active = false;
     };
-  }, [bibleRepo, selectedBook, chapter]);
+  }, [bibleRepo, selectedBook, chapter, selectedVersion]);
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,10 +75,15 @@ export const BibleReaderView: React.FC<BibleReaderViewProps> = ({
         <div>
           <h2 className="flex items-center gap-2 text-xl font-bold text-stone-900 dark:text-stone-100">
             <BookOpen className="h-5 w-5 text-teal-600" />
-            Lector Bíblico Offline (RVR1909)
+            Lector Bíblico ({activeVersionMeta.code})
           </h2>
-          <p className="text-sm text-stone-500 dark:text-stone-400">
-            Texto de Dominio Público disponible 100% sin conexión.
+          <p className="flex items-center gap-1.5 text-xs text-stone-500 dark:text-stone-400">
+            {activeVersionMeta.isOffline ? (
+              <HardDrive className="h-3.5 w-3.5 text-teal-600" />
+            ) : (
+              <Globe className="h-3.5 w-3.5 text-sky-600" />
+            )}
+            <span>{activeVersionMeta.licenseNotice}</span>
           </p>
         </div>
 
@@ -108,6 +122,28 @@ export const BibleReaderView: React.FC<BibleReaderViewProps> = ({
       {!searchResults && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-stone-200 bg-white p-3 dark:border-stone-700 dark:bg-stone-900">
           <select
+            aria-label="Versión bíblica"
+            value={selectedVersion}
+            onChange={(e) => setSelectedVersion(e.target.value)}
+            className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-medium dark:border-stone-700 dark:bg-stone-800"
+          >
+            <optgroup label="Offline (Dominio Público)">
+              {BIBLE_VERSION_CATALOG.filter((v) => v.isOffline).map((v) => (
+                <option key={v.code} value={v.code}>
+                  {v.code} — {v.name}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Online por API (con caché temporal)">
+              {BIBLE_VERSION_CATALOG.filter((v) => !v.isOffline).map((v) => (
+                <option key={v.code} value={v.code}>
+                  {v.code} — {v.name}
+                </option>
+              ))}
+            </optgroup>
+          </select>
+
+          <select
             aria-label="Libro bíblico"
             value={selectedBook}
             onChange={(e) => {
@@ -134,6 +170,15 @@ export const BibleReaderView: React.FC<BibleReaderViewProps> = ({
               className="w-20 rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-700 dark:bg-stone-800"
             />
           </label>
+        </div>
+      )}
+
+      {usedFallback && !searchResults && (
+        <div
+          role="status"
+          className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
+        >
+          No se pudo consultar {selectedVersion} en línea. Mostrando texto local de respaldo (RVR1909 — Dominio Público).
         </div>
       )}
 
@@ -172,7 +217,7 @@ export const BibleReaderView: React.FC<BibleReaderViewProps> = ({
                         title="Insertar cita en bosquejo"
                         onClick={() =>
                           onInsertVerse(
-                            `<blockquote><p>“${v.text}” — <strong>${refLabel} (RVR1909)</strong></p></blockquote>`,
+                            `<blockquote><p>“${v.text}” — <strong>${refLabel} (${v.versionCode})</strong></p></blockquote>`,
                           )
                         }
                         className="rounded p-1.5 text-teal-700 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-teal-900/40"

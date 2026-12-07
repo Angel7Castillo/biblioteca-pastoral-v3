@@ -16,6 +16,7 @@ import { SqlSeriesRepository } from '@infrastructure/database/SqlSeriesRepositor
 import { SqlTeachingRepository } from '@infrastructure/database/SqlTeachingRepository';
 import { SqlBibleNoteRepository } from '@infrastructure/database/SqlBibleNoteRepository';
 import { OfflineRvr1909BibleAdapter } from '@infrastructure/bibles/OfflineRvr1909BibleAdapter';
+import { BollsOnlineBibleFetcher } from '@infrastructure/bibles/BollsOnlineBibleFetcher';
 import { HybridBibleRepository } from '@infrastructure/bibles/HybridBibleRepository';
 import { OfflineStrongConcordanceAdapter } from '@infrastructure/strong/OfflineStrongConcordanceAdapter';
 import { DocumentExporter } from '@infrastructure/exporters/DocumentExporter';
@@ -77,7 +78,8 @@ export async function createAppContainer(options?: {
   const importBackup = new ImportBackupUseCase(seriesRepo, teachingRepo, noteRepo, provider);
 
   const offlineBible = new OfflineRvr1909BibleAdapter();
-  const bible = new HybridBibleRepository(offlineBible);
+  const onlineBible = new BollsOnlineBibleFetcher();
+  const bible = new HybridBibleRepository(offlineBible, onlineBible);
   const strong = new OfflineStrongConcordanceAdapter();
   const exporter = new DocumentExporter();
 
