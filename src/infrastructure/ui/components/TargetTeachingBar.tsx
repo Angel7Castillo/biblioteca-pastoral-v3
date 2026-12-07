@@ -16,10 +16,10 @@ export const TargetTeachingBar: React.FC<TargetTeachingBarProps> = ({
   onCreateTeaching,
 }) => {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-teal-200/80 bg-teal-50/70 px-3.5 py-2.5 text-xs dark:border-teal-900 dark:bg-teal-950/40">
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200/80 bg-blue-50/70 px-3.5 py-2.5 text-xs dark:border-blue-900 dark:bg-blue-950/40">
       <div className="flex flex-wrap items-center gap-2">
-        <FileText className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-300" />
-        <label htmlFor="target-teaching-select" className="font-semibold text-teal-900 dark:text-teal-200">
+        <FileText className="h-4 w-4 shrink-0 text-blue-700 dark:text-blue-300" />
+        <label htmlFor="target-teaching-select" className="font-semibold text-blue-900 dark:text-blue-200">
           Insertar en bosquejo:
         </label>
         {teachings.length > 0 ? (
@@ -28,7 +28,7 @@ export const TargetTeachingBar: React.FC<TargetTeachingBarProps> = ({
             aria-label="Bosquejo destino para insertar"
             value={selectedTeachingId}
             onChange={(e) => onSelectTeachingId(e.target.value)}
-            className="max-w-[260px] truncate rounded-lg border border-teal-300 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-800 focus:border-teal-600 focus:outline-none sm:max-w-xs dark:border-teal-800 dark:bg-stone-900 dark:text-stone-100"
+            className="max-w-[260px] truncate rounded-lg border border-blue-300 bg-white px-2.5 py-1.5 text-xs font-medium text-stone-800 focus:border-blue-700 focus:outline-none sm:max-w-xs dark:border-blue-800 dark:bg-[#0f172a] dark:text-stone-100"
           >
             {teachings.map((item) => (
               <option key={item.id} value={item.id}>
@@ -46,7 +46,7 @@ export const TargetTeachingBar: React.FC<TargetTeachingBarProps> = ({
       <button
         type="button"
         onClick={onCreateTeaching}
-        className="inline-flex items-center gap-1 rounded-lg bg-teal-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-teal-700"
+        className="inline-flex items-center gap-1 rounded-lg bg-blue-700 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-blue-800"
       >
         <Plus className="h-3.5 w-3.5" />
         Nuevo bosquejo

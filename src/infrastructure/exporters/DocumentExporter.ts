@@ -264,11 +264,11 @@ export class DocumentExporter implements IDocumentExporter {
     @page { size: A4; margin: 18mm; }
     body { font-family: Georgia, serif; max-width: 210mm; margin: 1.5rem auto; color: #1f2937; line-height: 1.65; }
     h1 { font-size: 1.85rem; margin: 0 0 0.5rem; color: #0f172a; }
-    .author-card { background: #f8fafc; border-left: 3px solid #0f766e; padding: 0.6rem 0.9rem; margin-bottom: 1rem; font-family: system-ui, sans-serif; font-size: 0.85rem; color: #334155; }
+    .author-card { background: #f8fafc; border-left: 3px solid #1e3a8a; padding: 0.6rem 0.9rem; margin-bottom: 1rem; font-family: system-ui, sans-serif; font-size: 0.85rem; color: #334155; }
     .author-name { font-size: 0.9rem; color: #0f172a; }
     .author-contact { margin-top: 0.15rem; color: #475569; }
     .meta { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.9rem; color: #475569; border-bottom: 1px solid #cbd5e1; padding-bottom: 0.75rem; margin-bottom: 1.5rem; }
-    blockquote { border-left: 3px solid #0f766e; padding-left: 1rem; color: #334155; font-style: italic; }
+    blockquote { border-left: 3px solid #b45309; background: #fffbeb; padding: 0.5rem 1rem; color: #334155; font-style: italic; }
     @media print { body { margin: 0; max-width: none; } }
   </style>
 </head>

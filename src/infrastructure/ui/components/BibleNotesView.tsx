@@ -73,7 +73,7 @@ export const BibleNotesView: React.FC<BibleNotesViewProps> = ({
     <section className="space-y-5">
       <div>
         <h2 className="flex items-center gap-2 text-xl font-bold text-stone-900 dark:text-stone-100">
-          <StickyNote className="h-5 w-5 text-teal-600" />
+          <StickyNote className="h-5 w-5 text-blue-700" />
           Notas Bíblicas Exegéticas
         </h2>
         <p className="text-sm text-stone-500 dark:text-stone-400">
@@ -90,7 +90,7 @@ export const BibleNotesView: React.FC<BibleNotesViewProps> = ({
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-3 rounded-xl border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-700 dark:bg-stone-900"
+        className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-[#0f172a]"
       >
         <div className="grid gap-3 sm:grid-cols-2">
           <input
@@ -99,14 +99,14 @@ export const BibleNotesView: React.FC<BibleNotesViewProps> = ({
             value={reference}
             onChange={(e) => setReference(e.target.value)}
             placeholder="Referencia (ej. Juan 3:16 o Romanos 8:1-4)"
-            className="rounded-lg border border-stone-300 px-3 py-2 text-sm dark:border-stone-700 dark:bg-stone-800"
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
           />
           <input
             type="text"
             value={tagsRaw}
             onChange={(e) => setTagsRaw(e.target.value)}
             placeholder="Etiquetas separadas por coma (ej. griego, gracia)"
-            className="rounded-lg border border-stone-300 px-3 py-2 text-sm dark:border-stone-700 dark:bg-stone-800"
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
           />
         </div>
         <textarea
@@ -115,12 +115,12 @@ export const BibleNotesView: React.FC<BibleNotesViewProps> = ({
           value={content}
           onChange={(e) => setContent(e.target.value)}
           placeholder="Escribe tu nota exegética o comentario pastoral..."
-          className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm dark:border-stone-700 dark:bg-stone-800"
+          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
         />
         <div className="flex justify-end">
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
           >
             <Plus className="h-4 w-4" />
             {t.actions.newNote}
@@ -141,12 +141,12 @@ export const BibleNotesView: React.FC<BibleNotesViewProps> = ({
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Buscar notas por pasaje, contenido o etiqueta..."
-          className="w-full rounded-xl border border-stone-300 bg-white py-2 pl-9 pr-3 text-sm focus:border-teal-500 focus:outline-none dark:border-stone-700 dark:bg-stone-900"
+          className="w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-[#0f172a]"
         />
       </div>
 
       {filteredNotes.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-stone-300 p-8 text-center text-sm text-stone-500 dark:border-stone-700">
+        <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-stone-500 dark:border-slate-700">
           {searchQuery.trim() ? 'No se encontraron notas que coincidan con tu búsqueda.' : t.empty.notes}
         </p>
       ) : (
@@ -156,7 +156,7 @@ export const BibleNotesView: React.FC<BibleNotesViewProps> = ({
             return (
               <article
                 key={note.id}
-                className="flex flex-col justify-between rounded-xl border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-700 dark:bg-stone-900"
+                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-[#0f172a]"
               >
                 <div>
                   <div className="flex items-center justify-between">
@@ -180,7 +180,7 @@ export const BibleNotesView: React.FC<BibleNotesViewProps> = ({
                       {note.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="rounded bg-stone-100 px-2 py-0.5 text-xs text-stone-600 dark:bg-stone-800 dark:text-stone-400"
+                          className="rounded bg-stone-100 px-2 py-0.5 text-xs text-stone-600 dark:bg-slate-800 dark:text-stone-400"
                         >
                           #{tag}
                         </span>
@@ -190,7 +190,7 @@ export const BibleNotesView: React.FC<BibleNotesViewProps> = ({
                 </div>
 
                 {onInsertNote && selectedTeachingId && (
-                  <div className="mt-3 border-t border-stone-100 pt-2.5 dark:border-stone-800">
+                  <div className="mt-3 border-t border-stone-100 pt-2.5 dark:border-slate-800">
                     <button
                       type="button"
                       onClick={() =>
@@ -198,7 +198,7 @@ export const BibleNotesView: React.FC<BibleNotesViewProps> = ({
                           `<blockquote><p><strong>Nota (${refLabel}):</strong> ${note.content}</p></blockquote>`,
                         )
                       }
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:underline dark:text-teal-300"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:underline dark:text-blue-300"
                     >
                       <PlusCircle className="h-3.5 w-3.5" />
                       Insertar en bosquejo

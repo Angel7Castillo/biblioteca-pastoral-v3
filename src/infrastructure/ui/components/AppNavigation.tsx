@@ -57,18 +57,18 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
   return (
     <aside
       aria-label="Navegación principal"
-      className={`sticky top-[61px] hidden h-[calc(100vh-61px)] shrink-0 flex-col border-r border-stone-200 bg-white/95 transition-[width] duration-200 md:flex dark:border-stone-800 dark:bg-stone-900/95 ${
+      className={`sticky top-[61px] hidden h-[calc(100vh-61px)] shrink-0 flex-col border-r border-slate-200 bg-white/95 transition-[width] duration-200 md:flex dark:border-slate-800/90 dark:bg-[#0f172a]/95 ${
         collapsed ? 'w-16' : 'w-56'
       }`}
     >
-      <div className={`flex items-center border-b border-stone-100 p-2 dark:border-stone-800 ${collapsed ? 'justify-center' : 'justify-end'}`}>
+      <div className={`flex items-center border-b border-slate-100 p-2 dark:border-slate-800/80 ${collapsed ? 'justify-center' : 'justify-end'}`}>
         <button
           type="button"
           onClick={onToggleCollapse}
           aria-expanded={!collapsed}
           aria-label={collapsed ? ui.expand : ui.collapse}
           title={collapsed ? ui.expand : ui.collapse}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-stone-500 transition hover:bg-stone-100 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-stone-800 dark:hover:text-stone-100"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
         >
           {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
         </button>
@@ -89,8 +89,8 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
                 collapsed ? 'justify-center' : 'justify-start'
               } ${
                 isActive
-                  ? 'bg-teal-600 text-white shadow-sm'
-                  : 'text-stone-600 hover:bg-stone-100 dark:text-stone-300 dark:hover:bg-stone-800'
+                  ? 'bg-blue-700 text-white shadow-sm dark:bg-blue-600'
+                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/80'
               }`}
             >
               <span className="shrink-0">{item.icon}</span>
@@ -147,7 +147,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
     <>
       <nav
         aria-label="Navegación móvil"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-stone-200 bg-white/95 backdrop-blur md:hidden dark:border-stone-800 dark:bg-stone-900/95"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-slate-200 bg-white/95 backdrop-blur md:hidden dark:border-slate-800 dark:bg-[#0f172a]/95"
       >
         {primaryItems.map((item) => {
           const isActive = activeTab === item.id;
@@ -162,11 +162,11 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
               aria-current={isActive ? 'page' : undefined}
               className={`flex min-h-[56px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-medium transition ${
                 isActive
-                  ? 'text-teal-600 dark:text-teal-400'
-                  : 'text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'
+                  ? 'text-blue-700 dark:text-amber-300'
+                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
               }`}
             >
-              <span className={`rounded-full px-2.5 py-0.5 ${isActive ? 'bg-teal-50 dark:bg-teal-950' : ''}`}>
+              <span className={`rounded-full px-2.5 py-0.5 ${isActive ? 'bg-blue-50 dark:bg-amber-500/15' : ''}`}>
                 {item.icon}
               </span>
               <span className="max-w-full truncate">{item.label}</span>
@@ -181,11 +181,11 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           aria-haspopup="dialog"
           className={`flex min-h-[56px] flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-medium transition ${
             isSecondaryActive || moreOpen
-              ? 'text-teal-600 dark:text-teal-400'
-              : 'text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100'
+              ? 'text-blue-700 dark:text-amber-300'
+              : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100'
           }`}
         >
-          <span className={`rounded-full px-2.5 py-0.5 ${isSecondaryActive || moreOpen ? 'bg-teal-50 dark:bg-teal-950' : ''}`}>
+          <span className={`rounded-full px-2.5 py-0.5 ${isSecondaryActive || moreOpen ? 'bg-blue-50 dark:bg-amber-500/15' : ''}`}>
             <MoreHorizontal className="h-4 w-4" />
           </span>
           <span className="max-w-full truncate">{ui.more}</span>
@@ -197,20 +197,20 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label={ui.moreTitle}
-          className="fixed inset-0 z-50 flex items-end bg-black/40 md:hidden"
+          className="fixed inset-0 z-50 flex items-end bg-black/50 md:hidden"
           onClick={() => setMoreOpen(false)}
         >
           <div
-            className="w-full rounded-t-2xl border-t border-stone-200 bg-white p-4 pb-6 shadow-2xl dark:border-stone-800 dark:bg-stone-900"
+            className="w-full rounded-t-2xl border-t border-slate-200 bg-white p-4 pb-6 shadow-2xl dark:border-slate-800 dark:bg-[#0f172a]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-stone-800 dark:text-stone-100">{ui.moreTitle}</h2>
+              <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-100">{ui.moreTitle}</h2>
               <button
                 type="button"
                 onClick={() => setMoreOpen(false)}
                 aria-label={ui.close}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -226,8 +226,8 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
                     aria-current={isActive ? 'page' : undefined}
                     className={`flex min-h-[48px] w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition ${
                       isActive
-                        ? 'bg-teal-600 text-white shadow-sm'
-                        : 'text-stone-700 hover:bg-stone-100 dark:text-stone-200 dark:hover:bg-stone-800'
+                        ? 'bg-blue-700 text-white shadow-sm dark:bg-blue-600'
+                        : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
                     }`}
                   >
                     <span className="shrink-0">{item.icon}</span>

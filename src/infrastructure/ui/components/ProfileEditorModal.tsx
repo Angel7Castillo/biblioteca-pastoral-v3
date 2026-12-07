@@ -66,12 +66,12 @@ export const ProfileEditorModal: React.FC<ProfileEditorModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-5 shadow-2xl dark:border-stone-700 dark:bg-stone-900"
+        className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-700 dark:bg-[#0f172a]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-stone-100 pb-3 dark:border-stone-800">
+        <div className="flex items-center justify-between border-b border-stone-100 pb-3 dark:border-slate-800">
           <h2 className="flex items-center gap-2 text-base font-bold text-stone-900 dark:text-stone-100">
-            <UserCog className="h-5 w-5 text-teal-600" />
+            <UserCog className="h-5 w-5 text-blue-700" />
             Datos del Perfil Ministerial
           </h2>
           <button
@@ -102,7 +102,7 @@ export const ProfileEditorModal: React.FC<ProfileEditorModalProps> = ({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Ej. Pastor Juan Pérez"
-              className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-teal-500 focus:outline-none dark:border-stone-700 dark:bg-stone-800"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
 
@@ -118,7 +118,7 @@ export const ProfileEditorModal: React.FC<ProfileEditorModalProps> = ({
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
                 placeholder="Ej. Pastor Principal"
-                className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-teal-500 focus:outline-none dark:border-stone-700 dark:bg-stone-800"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800"
               />
             </div>
 
@@ -133,7 +133,7 @@ export const ProfileEditorModal: React.FC<ProfileEditorModalProps> = ({
                 value={churchName}
                 onChange={(e) => setChurchName(e.target.value)}
                 placeholder="Ej. Iglesia Gracia Viva"
-                className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-teal-500 focus:outline-none dark:border-stone-700 dark:bg-stone-800"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800"
               />
             </div>
           </div>
@@ -150,7 +150,7 @@ export const ProfileEditorModal: React.FC<ProfileEditorModalProps> = ({
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="Ej. +54 9 11 5555-1234"
-                className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-teal-500 focus:outline-none dark:border-stone-700 dark:bg-stone-800"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800"
               />
             </div>
 
@@ -165,7 +165,7 @@ export const ProfileEditorModal: React.FC<ProfileEditorModalProps> = ({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Ej. pastor@iglesia.org"
-                className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm focus:border-teal-500 focus:outline-none dark:border-stone-700 dark:bg-stone-800"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800"
               />
             </div>
           </div>
@@ -180,14 +180,14 @@ export const ProfileEditorModal: React.FC<ProfileEditorModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-stone-300 px-3.5 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800"
+              className="rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-medium text-stone-700 hover:bg-stone-100 dark:border-slate-700 dark:text-stone-300 dark:hover:bg-stone-800"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-60"
             >
               <Save className="h-4 w-4" />
               {saving ? 'Guardando...' : 'Guardar datos'}

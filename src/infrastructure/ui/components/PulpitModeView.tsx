@@ -13,8 +13,8 @@ interface PulpitModeViewProps {
 }
 
 const THEME_CLASSES: Record<PulpitTheme, string> = {
-  light: 'bg-white text-stone-950',
-  dark: 'bg-stone-950 text-stone-100',
+  light: 'bg-white text-slate-950',
+  dark: 'bg-[#070c1a] text-slate-100',
   sepia: 'bg-amber-50 text-stone-900',
 };
 
@@ -97,7 +97,7 @@ export const PulpitModeView: React.FC<PulpitModeViewProps> = ({ teaching, t, onE
                 type="button"
                 onClick={() => setTheme(mode)}
                 className={`rounded px-2 py-1 capitalize ${
-                  theme === mode ? 'bg-teal-600 text-white' : 'hover:bg-current/10'
+                  theme === mode ? 'bg-blue-700 text-white' : 'hover:bg-current/10'
                 }`}
               >
                 {mode}
@@ -165,12 +165,12 @@ export const PulpitModeView: React.FC<PulpitModeViewProps> = ({ teaching, t, onE
         >
           <h1 className="mb-4 font-sans text-3xl font-bold">{teaching.title}</h1>
           {teaching.biblicalReferences.length > 0 && (
-            <p className="mb-6 text-base font-medium text-teal-700 dark:text-teal-300">
+            <p className="mb-6 text-base font-medium text-amber-800 dark:text-amber-300">
               {teaching.biblicalReferences.map((r) => r.toCanonical()).join(' · ')}
             </p>
           )}
           <div
-            className="space-y-4 [&_blockquote]:border-l-4 [&_blockquote]:border-teal-600 [&_blockquote]:pl-4 [&_blockquote]:italic [&_h2]:mt-6 [&_h2]:font-sans [&_h2]:font-bold [&_ul]:list-disc [&_ul]:pl-6"
+            className="space-y-4 [&_blockquote]:border-l-4 [&_blockquote]:border-amber-600 dark:[&_blockquote]:border-amber-400 [&_blockquote]:pl-4 [&_blockquote]:italic [&_h2]:mt-6 [&_h2]:font-sans [&_h2]:font-bold [&_ul]:list-disc [&_ul]:pl-6"
             dangerouslySetInnerHTML={{ __html: sanitizeHtml(teaching.content) }}
           />
         </article>

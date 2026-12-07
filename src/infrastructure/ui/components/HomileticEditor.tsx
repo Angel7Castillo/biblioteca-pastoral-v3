@@ -48,18 +48,18 @@ export const HomileticEditor: React.FC<HomileticEditorProps> = ({
   if (!editor) return null;
 
   const btnClass = (active: boolean) =>
-    `inline-flex items-center justify-center rounded-md p-2 text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500 ${
+    `inline-flex items-center justify-center rounded-md p-2 text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 ${
       active
-        ? 'bg-teal-600 text-white'
+        ? 'bg-blue-700 text-white'
         : 'text-stone-700 hover:bg-stone-200/70 dark:text-stone-200 dark:hover:bg-stone-700'
     }`;
 
   return (
-    <div className="flex flex-col rounded-xl border border-stone-200 bg-white shadow-sm dark:border-stone-700 dark:bg-stone-900">
+    <div className="flex flex-col rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-[#0f172a]">
       <div
         role="toolbar"
         aria-label="Herramientas de formato homilético"
-        className="flex flex-wrap items-center gap-1 border-b border-stone-200 bg-stone-50/80 px-3 py-2 dark:border-stone-700 dark:bg-stone-800/70"
+        className="flex flex-wrap items-center gap-1 border-b border-slate-200 bg-stone-50/80 px-3 py-2 dark:border-slate-700 dark:bg-slate-800/70"
       >
         <button
           type="button"

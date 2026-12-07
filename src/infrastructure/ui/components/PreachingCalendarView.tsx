@@ -67,7 +67,7 @@ export const PreachingCalendarView: React.FC<PreachingCalendarViewProps> = ({
     <section className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-xl font-bold text-stone-900 dark:text-stone-100">
-          <CalendarIcon className="h-5 w-5 text-teal-600" />
+          <CalendarIcon className="h-5 w-5 text-blue-700" />
           Calendario de Predicación
         </h2>
         <div className="flex items-center gap-2">
@@ -75,7 +75,7 @@ export const PreachingCalendarView: React.FC<PreachingCalendarViewProps> = ({
             type="button"
             aria-label="Mes anterior"
             onClick={goPrev}
-            className="rounded-lg border border-stone-300 p-2 hover:bg-stone-100 dark:border-stone-700 dark:hover:bg-stone-800"
+            className="rounded-lg border border-slate-300 p-2 hover:bg-stone-100 dark:border-slate-700 dark:hover:bg-stone-800"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -86,15 +86,15 @@ export const PreachingCalendarView: React.FC<PreachingCalendarViewProps> = ({
             type="button"
             aria-label="Mes siguiente"
             onClick={goNext}
-            className="rounded-lg border border-stone-300 p-2 hover:bg-stone-100 dark:border-stone-700 dark:hover:bg-stone-800"
+            className="rounded-lg border border-slate-300 p-2 hover:bg-stone-100 dark:border-slate-700 dark:hover:bg-stone-800"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm dark:border-stone-700 dark:bg-stone-900">
-        <div className="grid grid-cols-7 border-b border-stone-200 bg-stone-50 text-center text-xs font-semibold uppercase tracking-wide text-stone-500 dark:border-stone-700 dark:bg-stone-800">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-[#0f172a]">
+        <div className="grid grid-cols-7 border-b border-slate-200 bg-stone-50 text-center text-xs font-semibold uppercase tracking-wide text-stone-500 dark:border-slate-700 dark:bg-slate-800">
           {WEEKDAYS.map((wd) => (
             <div key={wd} className="py-2">
               {wd}
@@ -110,7 +110,7 @@ export const PreachingCalendarView: React.FC<PreachingCalendarViewProps> = ({
             return (
               <div
                 key={idx}
-                className="min-h-[96px] border-b border-r border-stone-100 p-1.5 dark:border-stone-800"
+                className="min-h-[96px] border-b border-r border-stone-100 p-1.5 dark:border-slate-800"
               >
                 {cell.day !== null && cell.iso !== null && (
                   <>
@@ -122,7 +122,7 @@ export const PreachingCalendarView: React.FC<PreachingCalendarViewProps> = ({
                         type="button"
                         title={`Programar sermón el ${cell.iso}`}
                         onClick={() => onCreateOnDate(cell.iso!)}
-                        className="rounded p-0.5 text-stone-400 hover:bg-teal-50 hover:text-teal-700 dark:hover:bg-teal-900/40"
+                        className="rounded p-0.5 text-stone-400 hover:bg-blue-50 hover:text-blue-700 dark:hover:bg-blue-900/40"
                       >
                         <Plus className="h-3.5 w-3.5" />
                       </button>
@@ -130,7 +130,7 @@ export const PreachingCalendarView: React.FC<PreachingCalendarViewProps> = ({
                     <div className="mt-1 space-y-1">
                       {dayItems.map((item) => {
                         const badgeColor =
-                          (item.seriesId && seriesColorMap.get(item.seriesId)) || '#0F766E';
+                          (item.seriesId && seriesColorMap.get(item.seriesId)) || '#1D4ED8';
                         return (
                           <button
                             key={item.id}

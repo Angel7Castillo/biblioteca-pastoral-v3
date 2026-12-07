@@ -218,8 +218,8 @@ export const App: React.FC = () => {
 
   if (!container || !activeProfile) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-stone-50 p-6 dark:bg-stone-950">
-        <p className="text-sm font-medium text-stone-600 dark:text-stone-300">
+      <main className="flex min-h-screen items-center justify-center bg-slate-100 p-6 dark:bg-[#070c1a]">
+        <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
           Iniciando base de datos local SQLite...
         </p>
       </main>
@@ -237,21 +237,23 @@ export const App: React.FC = () => {
   ];
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-clip bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100">
-      <header className="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur dark:border-stone-800 dark:bg-stone-900/95">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-slate-100 text-slate-900 dark:bg-[#070c1a] dark:text-slate-100">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800/90 dark:bg-[#0f172a]/95">
         <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-600 font-serif text-lg font-bold text-white shadow-sm">
-              BP
-            </span>
+            <img
+              src="/icon-192.png"
+              alt="Escudo Biblioteca Pastoral"
+              className="h-9 w-9 shrink-0 rounded-xl object-cover shadow-sm ring-1 ring-amber-500/40"
+            />
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="truncate text-base font-bold leading-tight">{t.appName}</h1>
-                <span className="hidden shrink-0 rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-teal-700 sm:inline dark:bg-teal-950 dark:text-teal-300">
+                <h1 className="truncate text-base font-bold leading-tight text-slate-900 dark:text-slate-50">{t.appName}</h1>
+                <span className="hidden shrink-0 rounded-full border border-amber-500/30 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 sm:inline dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-300">
                   {t.freeBadge}
                 </span>
               </div>
-              <p className="hidden truncate text-xs text-stone-500 sm:block dark:text-stone-400">{t.tagline}</p>
+              <p className="hidden truncate text-xs text-slate-500 sm:block dark:text-slate-400">{t.tagline}</p>
             </div>
           </div>
 
@@ -261,7 +263,7 @@ export const App: React.FC = () => {
                 aria-label={t.actions.switchProfile}
                 value={activeProfileId}
                 onChange={(e) => setActiveProfileId(e.target.value)}
-                className="max-w-[140px] truncate rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium sm:max-w-none dark:border-stone-700 dark:bg-stone-800"
+                className="max-w-[140px] truncate rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium sm:max-w-none dark:border-slate-700 dark:bg-slate-900"
               >
                 {profiles.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -274,7 +276,7 @@ export const App: React.FC = () => {
                 aria-label="Editar datos del perfil ministerial"
                 title="Editar datos del perfil ministerial (Autor en PDF)"
                 onClick={() => setProfileModalOpen(true)}
-                className="rounded-lg border border-stone-300 p-1.5 text-stone-600 hover:bg-stone-100 hover:text-teal-700 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-teal-300"
+                className="rounded-lg border border-slate-300 p-1.5 text-slate-600 hover:bg-slate-100 hover:text-blue-700 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-amber-300"
               >
                 <UserCog className="h-4 w-4" />
               </button>
@@ -284,7 +286,7 @@ export const App: React.FC = () => {
               aria-label="Idioma"
               value={locale}
               onChange={(e) => handleLocaleChange(e.target.value as SupportedLocale)}
-              className="rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium dark:border-stone-700 dark:bg-stone-800"
+              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium dark:border-slate-700 dark:bg-slate-900"
             >
               {SUPPORTED_LOCALES.map((loc) => (
                 <option key={loc.code} value={loc.code}>
@@ -297,7 +299,7 @@ export const App: React.FC = () => {
               type="button"
               aria-label="Cambiar tema claro u oscuro"
               onClick={() => setDarkMode((d) => !d)}
-              className="rounded-lg border border-stone-300 p-1.5 hover:bg-stone-100 dark:border-stone-700 dark:hover:bg-stone-800"
+              className="rounded-lg border border-slate-300 p-1.5 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-amber-300 dark:hover:bg-slate-800"
             >
               {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
@@ -443,7 +445,7 @@ export const App: React.FC = () => {
         )}
           </main>
 
-          <footer className="mt-12 border-t border-stone-200 px-4 py-6 pb-20 text-center text-xs text-stone-500 md:pb-6 dark:border-stone-800 dark:text-stone-400">
+          <footer className="mt-12 border-t border-slate-200 px-4 py-6 pb-20 text-center text-xs text-slate-500 md:pb-6 dark:border-slate-800 dark:text-slate-400">
             Biblioteca Pastoral v3 · Tech Service — Desarrollo de Aplicaciones · Ángel Castillo · 100% Libre y Gratuito para la Obra Cristiana (Romanos 12:6-8)
           </footer>
         </div>

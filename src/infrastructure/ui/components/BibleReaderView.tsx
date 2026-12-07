@@ -88,12 +88,12 @@ export const BibleReaderView: React.FC<BibleReaderViewProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2 text-xl font-bold text-stone-900 dark:text-stone-100">
-            <BookOpen className="h-5 w-5 text-teal-600" />
+            <BookOpen className="h-5 w-5 text-blue-700" />
             Lector Bíblico ({activeVersionMeta.code})
           </h2>
           <p className="flex items-center gap-1.5 text-xs text-stone-500 dark:text-stone-400">
             {activeVersionMeta.isOffline ? (
-              <HardDrive className="h-3.5 w-3.5 text-teal-600" />
+              <HardDrive className="h-3.5 w-3.5 text-blue-700" />
             ) : (
               <Globe className="h-3.5 w-3.5 text-sky-600" />
             )}
@@ -109,12 +109,12 @@ export const BibleReaderView: React.FC<BibleReaderViewProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar palabra en la Biblia..."
-              className="rounded-lg border border-stone-300 bg-white py-2 pl-9 pr-3 text-sm focus:border-teal-500 focus:outline-none dark:border-stone-700 dark:bg-stone-800"
+              className="rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
           <button
             type="submit"
-            className="rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white hover:bg-teal-700"
+            className="rounded-lg bg-blue-700 px-3 py-2 text-sm font-medium text-white hover:bg-blue-800"
           >
             Buscar
           </button>
@@ -125,7 +125,7 @@ export const BibleReaderView: React.FC<BibleReaderViewProps> = ({
                 setSearchQuery('');
                 setSearchResults(null);
               }}
-              className="rounded-lg border border-stone-300 px-3 py-2 text-sm hover:bg-stone-100 dark:border-stone-700 dark:hover:bg-stone-800"
+              className="rounded-lg border border-slate-300 px-3 py-2 text-sm hover:bg-stone-100 dark:border-slate-700 dark:hover:bg-stone-800"
             >
               Ver capítulo
             </button>
@@ -141,12 +141,12 @@ export const BibleReaderView: React.FC<BibleReaderViewProps> = ({
       />
 
       {!searchResults && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-stone-200 bg-white p-3 dark:border-stone-700 dark:bg-stone-900">
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-[#0f172a]">
           <select
             aria-label="Versión bíblica"
             value={selectedVersion}
             onChange={(e) => setSelectedVersion(e.target.value)}
-            className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-medium dark:border-stone-700 dark:bg-stone-800"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium dark:border-slate-700 dark:bg-slate-800"
           >
             <optgroup label="Offline (Dominio Público)">
               {BIBLE_VERSION_CATALOG.filter((v) => v.isOffline).map((v) => (
@@ -171,7 +171,7 @@ export const BibleReaderView: React.FC<BibleReaderViewProps> = ({
               setSelectedBook(e.target.value);
               setChapter(1);
             }}
-            className="rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-medium dark:border-stone-700 dark:bg-stone-800"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium dark:border-slate-700 dark:bg-slate-800"
           >
             {BIBLE_BOOKS.map((book) => (
               <option key={book.abbrev} value={book.esName}>
@@ -188,7 +188,7 @@ export const BibleReaderView: React.FC<BibleReaderViewProps> = ({
               max={150}
               value={chapter}
               onChange={(e) => setChapter(Math.max(1, Number(e.target.value) || 1))}
-              className="w-20 rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-700 dark:bg-stone-800"
+              className="w-20 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
             />
           </label>
         </div>
@@ -212,7 +212,7 @@ export const BibleReaderView: React.FC<BibleReaderViewProps> = ({
       {loading ? (
         <p className="py-8 text-center text-sm text-stone-500">Cargando Escrituras...</p>
       ) : (
-        <div className="space-y-2 rounded-xl border border-stone-200 bg-white p-5 shadow-sm dark:border-stone-700 dark:bg-stone-900">
+        <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-[#0f172a]">
           {(searchResults ?? verses).length === 0 ? (
             <p className="py-6 text-center text-sm text-stone-500">
               No se encontraron versículos para tu búsqueda.
@@ -226,7 +226,7 @@ export const BibleReaderView: React.FC<BibleReaderViewProps> = ({
                   className="group flex items-start justify-between gap-3 rounded-lg p-2 hover:bg-stone-50 dark:hover:bg-stone-800/60"
                 >
                   <p className="font-serif text-base leading-relaxed">
-                    <span className="mr-2 font-sans text-xs font-bold text-teal-700 dark:text-teal-400">
+                    <span className="mr-2 font-sans text-xs font-bold text-blue-700 dark:text-blue-400">
                       {searchResults ? refLabel : v.verse}
                     </span>
                     {v.text}
@@ -241,7 +241,7 @@ export const BibleReaderView: React.FC<BibleReaderViewProps> = ({
                             `<blockquote><p>“${v.text}” — <strong>${refLabel} (${v.versionCode})</strong></p></blockquote>`,
                           )
                         }
-                        className="rounded p-1.5 text-teal-700 hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-teal-900/40"
+                        className="rounded p-1.5 text-blue-700 hover:bg-blue-50 dark:text-blue-300 dark:hover:bg-blue-900/40"
                       >
                         <PlusCircle className="h-4 w-4" />
                       </button>

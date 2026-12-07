@@ -44,7 +44,7 @@ export const StrongConcordanceView: React.FC<StrongConcordanceViewProps> = ({
     <section className="space-y-5">
       <div>
         <h2 className="flex items-center gap-2 text-xl font-bold text-stone-900 dark:text-stone-100">
-          <Languages className="h-5 w-5 text-teal-600" />
+          <Languages className="h-5 w-5 text-blue-700" />
           Concordancia Strong Offline (Hebreo y Griego)
         </h2>
         <p className="text-sm text-stone-500 dark:text-stone-400">
@@ -67,12 +67,12 @@ export const StrongConcordanceView: React.FC<StrongConcordanceViewProps> = ({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Ej: G26, H430, agape, gracia..."
-            className="w-full rounded-lg border border-stone-300 bg-white py-2 pl-9 pr-3 text-sm focus:border-teal-500 focus:outline-none dark:border-stone-700 dark:bg-stone-800"
+            className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm focus:border-blue-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800"
           />
         </div>
         <button
           type="submit"
-          className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white hover:bg-teal-700"
+          className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
         >
           Consultar Strong
         </button>
@@ -81,7 +81,7 @@ export const StrongConcordanceView: React.FC<StrongConcordanceViewProps> = ({
       {loading && <p className="py-6 text-center text-sm text-stone-500">Consultando léxico...</p>}
 
       {!loading && searched && results.length === 0 && (
-        <p className="rounded-xl border border-stone-200 bg-white p-6 text-center text-sm text-stone-500 dark:border-stone-700 dark:bg-stone-900">
+        <p className="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm text-stone-500 dark:border-slate-700 dark:bg-[#0f172a]">
           No se encontraron entradas Strong para &ldquo;{query}&rdquo;.
         </p>
       )}
@@ -90,11 +90,11 @@ export const StrongConcordanceView: React.FC<StrongConcordanceViewProps> = ({
         {results.map((entry) => (
           <article
             key={entry.code}
-            className="flex flex-col justify-between rounded-xl border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-700 dark:bg-stone-900"
+            className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-[#0f172a]"
           >
             <div>
               <div className="flex items-center justify-between gap-2">
-                <span className="rounded-md bg-teal-100 px-2.5 py-0.5 text-xs font-bold text-teal-800 dark:bg-teal-900/50 dark:text-teal-200">
+                <span className="rounded-md border border-amber-500/30 bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-800 dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-300">
                   {entry.code} · {entry.testament === 'NT' ? 'Griego (NT)' : 'Hebreo (AT)'}
                 </span>
                 <span className="font-serif text-xl font-semibold text-stone-900 dark:text-stone-100">
@@ -110,7 +110,7 @@ export const StrongConcordanceView: React.FC<StrongConcordanceViewProps> = ({
               </p>
             </div>
             {onInsertStrong && (
-              <div className="mt-3 pt-2 border-t border-stone-100 dark:border-stone-800">
+              <div className="mt-3 pt-2 border-t border-stone-100 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() =>
@@ -118,7 +118,7 @@ export const StrongConcordanceView: React.FC<StrongConcordanceViewProps> = ({
                       `<p><strong>Strong ${entry.code} (${entry.lemma} · ${entry.transliteration}):</strong> ${entry.definition}</p>`,
                     )
                   }
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:underline dark:text-teal-300"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:underline dark:text-blue-300"
                 >
                   <PlusCircle className="h-3.5 w-3.5" />
                   Insertar en bosquejo

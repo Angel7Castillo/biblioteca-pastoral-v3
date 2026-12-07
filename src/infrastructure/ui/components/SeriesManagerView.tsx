@@ -13,7 +13,7 @@ interface SeriesManagerViewProps {
   readonly onOpenTeaching: (teaching: Teaching) => void;
 }
 
-const PALETTE = ['#0F766E', '#1D4ED8', '#7C3AED', '#B45309', '#BE123C', '#15803D'];
+const PALETTE = ['#1D4ED8', '#B45309', '#0F766E', '#7C3AED', '#BE123C', '#15803D'];
 
 export const SeriesManagerView: React.FC<SeriesManagerViewProps> = ({
   seriesList,
@@ -44,7 +44,7 @@ export const SeriesManagerView: React.FC<SeriesManagerViewProps> = ({
     <section className="space-y-6">
       <div>
         <h2 className="flex items-center gap-2 text-xl font-bold text-stone-900 dark:text-stone-100">
-          <FolderKanban className="h-5 w-5 text-teal-600" />
+          <FolderKanban className="h-5 w-5 text-blue-700" />
           {t.nav.series} de Predicación
         </h2>
         <p className="text-sm text-stone-500 dark:text-stone-400">
@@ -54,7 +54,7 @@ export const SeriesManagerView: React.FC<SeriesManagerViewProps> = ({
 
       <form
         onSubmit={handleSubmit}
-        className="grid gap-3 rounded-xl border border-stone-200 bg-white p-4 shadow-sm sm:grid-cols-12 dark:border-stone-700 dark:bg-stone-900"
+        className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-12 dark:border-slate-700 dark:bg-[#0f172a]"
       >
         <input
           type="text"
@@ -63,14 +63,14 @@ export const SeriesManagerView: React.FC<SeriesManagerViewProps> = ({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Título de la serie (ej. Romanos: Vida en el Espíritu)"
-          className="rounded-lg border border-stone-300 px-3 py-2 text-sm sm:col-span-5 dark:border-stone-700 dark:bg-stone-800"
+          className="rounded-lg border border-slate-300 px-3 py-2 text-sm sm:col-span-5 dark:border-slate-700 dark:bg-slate-800"
         />
         <input
           type="text"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Descripción opcional..."
-          className="rounded-lg border border-stone-300 px-3 py-2 text-sm sm:col-span-4 dark:border-stone-700 dark:bg-stone-800"
+          className="rounded-lg border border-slate-300 px-3 py-2 text-sm sm:col-span-4 dark:border-slate-700 dark:bg-slate-800"
         />
         <div className="flex flex-wrap items-center gap-1.5 sm:col-span-2">
           {PALETTE.map((hex) => (
@@ -89,7 +89,7 @@ export const SeriesManagerView: React.FC<SeriesManagerViewProps> = ({
         <button
           type="submit"
           aria-label={t.actions.newSeries}
-          className="inline-flex items-center justify-center gap-1 rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white hover:bg-teal-700 sm:col-span-1"
+          className="inline-flex items-center justify-center gap-1 rounded-lg bg-blue-700 px-3 py-2 text-sm font-medium text-white hover:bg-blue-800 sm:col-span-1"
         >
           <Plus className="h-4 w-4" />
         </button>
@@ -102,7 +102,7 @@ export const SeriesManagerView: React.FC<SeriesManagerViewProps> = ({
       )}
 
       {seriesList.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-stone-300 p-8 text-center text-sm text-stone-500 dark:border-stone-700">
+        <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-stone-500 dark:border-slate-700">
           {t.empty.series}
         </p>
       ) : (
@@ -114,7 +114,7 @@ export const SeriesManagerView: React.FC<SeriesManagerViewProps> = ({
             return (
               <article
                 key={series.id}
-                className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm dark:border-stone-700 dark:bg-stone-900"
+                className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-[#0f172a]"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5">
@@ -146,7 +146,7 @@ export const SeriesManagerView: React.FC<SeriesManagerViewProps> = ({
                     </span>
                     <span>{pct}%</span>
                   </div>
-                  <div className="mt-1 h-2 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">
+                  <div className="mt-1 h-2 overflow-hidden rounded-full bg-stone-200 dark:bg-slate-800">
                     <div
                       className="h-full rounded-full transition-all"
                       style={{ width: `${pct}%`, backgroundColor: series.color }}
@@ -155,7 +155,7 @@ export const SeriesManagerView: React.FC<SeriesManagerViewProps> = ({
                 </div>
 
                 {items.length > 0 && (
-                  <ul className="mt-4 space-y-1.5 border-t border-stone-100 pt-3 dark:border-stone-800">
+                  <ul className="mt-4 space-y-1.5 border-t border-stone-100 pt-3 dark:border-slate-800">
                     {items.map((item) => (
                       <li key={item.id}>
                         <button

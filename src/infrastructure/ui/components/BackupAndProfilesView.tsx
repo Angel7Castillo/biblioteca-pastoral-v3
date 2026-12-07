@@ -60,9 +60,9 @@ export const BackupAndProfilesView: React.FC<BackupAndProfilesViewProps> = ({
 
   return (
     <section className="space-y-8">
-      <div className="rounded-xl border border-stone-200 bg-white p-6 shadow-sm dark:border-stone-700 dark:bg-stone-900">
+      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#0f172a]">
         <h2 className="flex items-center gap-2 text-lg font-bold text-stone-900 dark:text-stone-100">
-          <ShieldCheck className="h-5 w-5 text-teal-600" />
+          <ShieldCheck className="h-5 w-5 text-blue-700" />
           Respaldo Completo v3 y Migración v1 / v2 → v3
         </h2>
         <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
@@ -73,13 +73,13 @@ export const BackupAndProfilesView: React.FC<BackupAndProfilesViewProps> = ({
           <button
             type="button"
             onClick={onExportBackup}
-            className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-teal-700"
+            className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-800"
           >
             <Download className="h-4 w-4" />
             {t.actions.exportBackup}
           </button>
 
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-stone-300 px-4 py-2.5 text-sm font-medium hover:bg-stone-100 dark:border-stone-700 dark:hover:bg-stone-800">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium hover:bg-stone-100 dark:border-slate-700 dark:hover:bg-stone-800">
             <Upload className="h-4 w-4" />
             {t.actions.importBackup}
             <input
@@ -94,7 +94,7 @@ export const BackupAndProfilesView: React.FC<BackupAndProfilesViewProps> = ({
         {importSummary && (
           <div
             role="status"
-            className="mt-4 rounded-lg border border-teal-200 bg-teal-50 p-4 text-sm text-teal-900 dark:border-teal-800 dark:bg-teal-950/50 dark:text-teal-200"
+            className="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-200"
           >
             <p className="font-semibold">
               Migración completada (formato origen v{importSummary.sourceVersion}):
@@ -114,9 +114,9 @@ export const BackupAndProfilesView: React.FC<BackupAndProfilesViewProps> = ({
         )}
       </div>
 
-      <div className="rounded-xl border border-stone-200 bg-white p-6 shadow-sm dark:border-stone-700 dark:bg-stone-900">
+      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-[#0f172a]">
         <h2 className="flex items-center gap-2 text-lg font-bold text-stone-900 dark:text-stone-100">
-          <Users className="h-5 w-5 text-teal-600" />
+          <Users className="h-5 w-5 text-blue-700" />
           Perfiles Ministeriales Locales (Aislamiento Multi-Perfil)
         </h2>
 
@@ -130,8 +130,8 @@ export const BackupAndProfilesView: React.FC<BackupAndProfilesViewProps> = ({
                 onClick={() => onSelectProfile(profile.id)}
                 className={`flex items-center justify-between rounded-xl border p-4 text-left transition ${
                   isActive
-                    ? 'border-teal-600 bg-teal-50/70 dark:bg-teal-950/40'
-                    : 'border-stone-200 hover:bg-stone-50 dark:border-stone-700 dark:hover:bg-stone-800'
+                    ? 'border-blue-700 bg-blue-50/70 dark:bg-blue-950/40'
+                    : 'border-slate-200 hover:bg-stone-50 dark:border-slate-700 dark:hover:bg-stone-800'
                 }`}
               >
                 <div>
@@ -141,7 +141,7 @@ export const BackupAndProfilesView: React.FC<BackupAndProfilesViewProps> = ({
                   </p>
                 </div>
                 {isActive && (
-                  <span className="rounded-full bg-teal-600 px-2.5 py-0.5 text-xs font-semibold text-white">
+                  <span className="rounded-full bg-blue-700 px-2.5 py-0.5 text-xs font-semibold text-white">
                     Activo
                   </span>
                 )}
@@ -158,18 +158,18 @@ export const BackupAndProfilesView: React.FC<BackupAndProfilesViewProps> = ({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Nombre del nuevo perfil (ej. Maestra Ana)"
-            className="rounded-lg border border-stone-300 px-3 py-2 text-sm sm:col-span-5 dark:border-stone-700 dark:bg-stone-800"
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm sm:col-span-5 dark:border-slate-700 dark:bg-slate-800"
           />
           <input
             type="text"
             value={churchName}
             onChange={(e) => setChurchName(e.target.value)}
             placeholder="Iglesia / Ministerio (opcional)"
-            className="rounded-lg border border-stone-300 px-3 py-2 text-sm sm:col-span-5 dark:border-stone-700 dark:bg-stone-800"
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm sm:col-span-5 dark:border-slate-700 dark:bg-slate-800"
           />
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-800 sm:col-span-2 dark:bg-teal-600 dark:hover:bg-teal-700"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-800 sm:col-span-2 dark:bg-blue-700 dark:hover:bg-blue-800"
           >
             <UserPlus className="h-4 w-4" />
             Crear
@@ -177,7 +177,7 @@ export const BackupAndProfilesView: React.FC<BackupAndProfilesViewProps> = ({
         </form>
 
         {statusMessage && (
-          <p role="status" className="mt-3 text-sm font-medium text-teal-700 dark:text-teal-300">
+          <p role="status" className="mt-3 text-sm font-medium text-blue-700 dark:text-blue-300">
             {statusMessage}
           </p>
         )}
