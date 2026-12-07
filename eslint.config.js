@@ -45,7 +45,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['portal/server.mjs'],
+    files: ['portal/**/*.mjs'],
     languageOptions: {
       globals: {
         Buffer: 'readonly',
@@ -64,6 +64,10 @@ export default tseslint.config(
         FormData: 'readonly',
         Element: 'readonly',
         HTMLInputElement: 'readonly',
+        HTMLFormElement: 'readonly',
+        HTMLSelectElement: 'readonly',
+        Blob: 'readonly',
+        URL: 'readonly',
       },
     },
   },

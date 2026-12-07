@@ -59,7 +59,7 @@ describe('Fase 6 — Portal Web, Encuesta y Seguridad de /m3tr1c4s', () => {
     const badSurvey = await fetch(`${baseUrl}/api/encuesta/submit`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nombre: '', rol: '' }),
+      body: JSON.stringify({ rol: '', intencionUso: '' }),
     });
     expect(badSurvey.status).toBe(400);
 
@@ -68,11 +68,19 @@ describe('Fase 6 — Portal Web, Encuesta y Seguridad de /m3tr1c4s', () => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         nombre: 'Pastor Samuel <script>',
-        rol: 'Pastor Principal',
+        rol: 'Pastor / Pastora',
+        frecuencia: 'Semanal',
         iglesia: 'Iglesia Central',
         pais: 'Uruguay',
-        valoracion: 5,
-        sugerencias: 'Excelente herramienta',
+        herramientasActuales: ['Word / Google Docs', 'Cuadernos o libretas de papel'],
+        estudioProfundo: 'Busco en páginas web / Google',
+        usoEnPulpito: 'Hojas impresas / cuaderno',
+        dolores: ['Notas dispersas entre cuadernos, Word y celular', 'Dependencia de internet en el templo o estudio'],
+        frustracionActual: 'Pierdo <b>notas</b> en varios archivos',
+        intencionUso: 'Sí, definitivamente la usaría',
+        funcionesValoradas: ['Biblia + Strong 100% sin internet', 'Exportación directa a PDF A4 limpio'],
+        funcionDeseada: 'Más diccionarios',
+        email: 'samuel@iglesia.org',
       }),
     });
     expect(goodSurvey.status).toBe(201);
@@ -82,11 +90,27 @@ describe('Fase 6 — Portal Web, Encuesta y Seguridad de /m3tr1c4s', () => {
     });
     expect(authResp.status).toBe(200);
     const data = (await authResp.json()) as {
-      summary: { totalSurveys: number };
-      surveys: Array<{ nombre: string }>;
+      summary: {
+        totalSurveys: number;
+        adoptionRatePct: number;
+        contactsCount: number;
+        topRole: { label: string; count: number };
+        topPain: { label: string; count: number };
+      };
+      distributions: {
+        dolores: Array<{ label: string; count: number }>;
+        intencionUso: Array<{ label: string; count: number }>;
+      };
+      surveys: Array<{ nombre: string; frustracionActual: string }>;
     };
     expect(data.summary.totalSurveys).toBe(1);
+    expect(data.summary.adoptionRatePct).toBe(100);
+    expect(data.summary.contactsCount).toBe(1);
+    expect(data.summary.topRole.label).toBe('Pastor / Pastora');
+    expect(data.distributions.dolores.length).toBe(2);
+    expect(data.distributions.intencionUso[0]?.count).toBe(1);
     expect(data.surveys[0]?.nombre).toBe('Pastor Samuel script');
+    expect(data.surveys[0]?.frustracionActual).toBe('Pierdo bnotas/b en varios archivos');
   });
 
   it('falla cerrado (503) en /api/metrics cuando PORTAL_ADMIN_TOKEN no está configurado', async () => {

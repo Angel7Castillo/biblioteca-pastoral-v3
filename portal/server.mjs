@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildResearchAnalytics, normalizeSurveyPayload, sanitizeText } from './analytics.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,11 +24,6 @@ const MIME_TYPES = {
   '.svg': 'image/svg+xml',
   '.wasm': 'application/wasm',
 };
-
-function sanitizeText(value, maxLen = 300) {
-  if (typeof value !== 'string') return '';
-  return value.replace(/[<>]/g, '').trim().slice(0, maxLen);
-}
 
 function timingSafeTokenMatch(provided, expected) {
   if (!provided || !expected) return false;
@@ -168,29 +164,16 @@ export function createPortalServer(options = {}) {
     if (req.method === 'POST' && pathname === '/api/encuesta/submit') {
       try {
         const body = await readJsonBody(req);
-        const nombre = sanitizeText(body.nombre, 120);
-        const rol = sanitizeText(body.rol, 80);
-        const iglesia = sanitizeText(body.iglesia, 140);
-        const pais = sanitizeText(body.pais, 80);
-        const email = sanitizeText(body.email, 140);
-        const valoracion = Number(body.valoracion) || 5;
-        const sugerencias = sanitizeText(body.sugerencias, 1000);
-
-        if (!nombre || !rol) {
-          sendJson(res, 400, { error: 'Nombre y rol ministerial son obligatorios.' });
+        const normalized = normalizeSurveyPayload(body);
+        if (!normalized.ok) {
+          sendJson(res, 400, { error: normalized.error });
           return;
         }
 
         const metrics = await loadMetrics(metricsFile);
         metrics.surveys.unshift({
           id: crypto.randomUUID(),
-          nombre,
-          rol,
-          iglesia,
-          pais,
-          email,
-          valoracion: Math.min(5, Math.max(1, Math.round(valoracion))),
-          sugerencias,
+          ...normalized.record,
           timestamp: new Date().toISOString(),
         });
         metrics.surveys = metrics.surveys.slice(0, 2000);
@@ -215,13 +198,12 @@ export function createPortalServer(options = {}) {
         return;
       }
       const metrics = await loadMetrics(metricsFile);
-      const summary = {
-        totalVisits: metrics.visits.length,
-        storeClicks: metrics.visits.filter((v) => v.path === '/store/microsoft').length,
-        demoVisits: metrics.visits.filter((v) => v.path === '/app').length,
-        totalSurveys: metrics.surveys.length,
-      };
-      sendJson(res, 200, { summary, visits: metrics.visits.slice(0, 100), surveys: metrics.surveys });
+      const analytics = buildResearchAnalytics(metrics.visits, metrics.surveys);
+      sendJson(res, 200, {
+        ...analytics,
+        visits: metrics.visits.slice(0, 100),
+        surveys: metrics.surveys,
+      });
       return;
     }
 

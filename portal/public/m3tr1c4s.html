@@ -6,56 +6,160 @@
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="stylesheet" href="/styles.css" />
-  <title>Panel de Métricas — Biblioteca Pastoral</title>
+  <title>Tablero de Investigación Ministerial — Biblioteca Pastoral</title>
 </head>
 <body>
   <header class="navbar">
     <div class="container navbar-inner">
       <a class="brand" href="/">
         <img src="/favicon.png" alt="Escudo Biblioteca Pastoral" />
-        <span>Biblioteca Pastoral · Métricas</span>
+        <span>Biblioteca Pastoral · Investigación y Métricas</span>
       </a>
-      <a class="btn btn-outline" href="/">Volver al portal</a>
+      <nav class="nav-links">
+        <a class="btn btn-outline" href="/encuesta">Ver encuesta</a>
+        <a class="btn btn-outline" href="/">Volver al portal</a>
+      </nav>
     </div>
   </header>
 
   <main class="container section">
     <section id="authCard" class="card form-card">
-      <h1 style="margin:0 0 0.5rem;">Acceso Administrativo</h1>
-      <p style="margin:0 0 1.25rem;color:var(--slate-300);">
-        Ingresa el token administrativo configurado en la variable de entorno <code>PORTAL_ADMIN_TOKEN</code> del servidor.
+      <span class="pill">Acceso Privado</span>
+      <h1 class="survey-title">Tablero de Investigación Ministerial</h1>
+      <p class="survey-lead">
+        Ingresa el token administrativo configurado en <code>PORTAL_ADMIN_TOKEN</code> para analizar los resultados de la encuesta y el tráfico del portal.
       </p>
       <form id="authForm">
         <div class="field">
           <label for="adminToken">Token administrativo</label>
           <input id="adminToken" type="password" required autocomplete="off" />
         </div>
-        <button class="btn btn-primary" type="submit">Cargar métricas</button>
+        <button class="btn btn-primary" type="submit">Cargar tablero</button>
         <div id="authStatus" class="status-msg" role="alert"></div>
       </form>
     </section>
 
-    <section id="dashboard" style="display:none;">
-      <div class="kpi-grid">
-        <div class="card"><div>Visitas totales</div><div id="kpiVisits" class="kpi-value">0</div></div>
-        <div class="card"><div>Clics Microsoft Store</div><div id="kpiStore" class="kpi-value">0</div></div>
-        <div class="card"><div>Accesos a Demo</div><div id="kpiDemo" class="kpi-value">0</div></div>
-        <div class="card"><div>Encuestas recibidas</div><div id="kpiSurveys" class="kpi-value">0</div></div>
+    <section id="dashboard" class="dashboard-hidden">
+      <div class="dash-header">
+        <div>
+          <span class="pill">Investigación de Campo en Vivo</span>
+          <h1 class="dash-title">Resultados: Hábitos Ministeriales y Adopción</h1>
+        </div>
+        <div class="actions-row">
+          <button id="btnRefresh" class="btn btn-outline" type="button">Actualizar</button>
+          <button id="btnExportCsv" class="btn btn-gold" type="button">Exportar CSV</button>
+          <button id="btnExportJson" class="btn btn-outline" type="button">Exportar JSON</button>
+        </div>
       </div>
 
-      <div class="card">
-        <h2 style="margin:0 0 1rem;">Respuestas de la Encuesta Ministerial</h2>
-        <div class="table-wrap">
+      <!-- 4 KPIs EJECUTIVOS -->
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-label">Respuestas recibidas</div>
+          <div id="kpiSurveys" class="kpi-value">0</div>
+          <div id="kpiConversion" class="kpi-sub">0% de visitas</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Intención de adopción</div>
+          <div id="kpiAdoption" class="kpi-value">0%</div>
+          <div class="kpi-sub">Sí seguro + Probablemente sí</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Audiencia principal</div>
+          <div id="kpiTopRole" class="kpi-value kpi-value-sm">Sin datos</div>
+          <div id="kpiTopRoleSub" class="kpi-sub">0% del total</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Dolor #1 detectado</div>
+          <div id="kpiTopPain" class="kpi-value kpi-value-sm">Sin datos</div>
+          <div id="kpiTopPainSub" class="kpi-sub">0 menciones</div>
+        </div>
+      </div>
+
+      <!-- SUB-KPI TRAFICO -->
+      <div class="mini-kpi-bar card">
+        <div><span>Visitas al portal:</span> <strong id="kpiVisits">0</strong></div>
+        <div><span>Clics Microsoft Store:</span> <strong id="kpiStore">0</strong></div>
+        <div><span>Accesos Demo Web:</span> <strong id="kpiDemo">0</strong></div>
+        <div><span>Contactos con correo:</span> <strong id="kpiContacts">0</strong></div>
+      </div>
+
+      <!-- GRAFICOS DE BARRAS -->
+      <div class="charts-grid">
+        <div class="card">
+          <h3>Embudo de Intención de Uso</h3>
+          <p class="chart-sub">¿Usarían Biblioteca Pastoral en su ministerio o seminario?</p>
+          <div id="chartIntent" class="bar-list"></div>
+        </div>
+        <div class="card">
+          <h3>Distribución por Rol Ministerial</h3>
+          <p class="chart-sub">Quién está respondiendo la encuesta</p>
+          <div id="chartRoles" class="bar-list"></div>
+        </div>
+        <div class="card">
+          <h3>Herramientas que Usan Hoy</h3>
+          <p class="chart-sub">Dónde recolectan datos y redactan sus bosquejos actualmente</p>
+          <div id="chartTools" class="bar-list"></div>
+        </div>
+        <div class="card">
+          <h3>Top Dolores y Fricciones</h3>
+          <p class="chart-sub">Problemas reales más frecuentes en su flujo actual</p>
+          <div id="chartPains" class="bar-list"></div>
+        </div>
+        <div class="card">
+          <h3>Funciones Más Valoradas</h3>
+          <p class="chart-sub">Prioridades reportadas para Biblioteca Pastoral</p>
+          <div id="chartFeatures" class="bar-list"></div>
+        </div>
+        <div class="card">
+          <h3>Estudio Profundo y Púlpito</h3>
+          <p class="chart-sub">Cómo consultan Strong/diccionarios y qué llevan al predicar</p>
+          <div class="split-mini">
+            <div>
+              <div class="mini-heading">Consulta Strong / Diccionarios</div>
+              <div id="chartStudy" class="bar-list"></div>
+            </div>
+            <div>
+              <div class="mini-heading">Uso en el púlpito / aula</div>
+              <div id="chartPulpit" class="bar-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FILTROS + VOZ DEL USUARIO -->
+      <div class="card" style="margin-top:1.5rem;">
+        <div class="dash-header" style="margin-bottom:1rem;">
+          <div>
+            <h2 style="margin:0;">Voz del Usuario y Respuestas Detalladas</h2>
+            <p id="filterSummary" class="chart-sub" style="margin:0.25rem 0 0;">Mostrando 0 respuestas</p>
+          </div>
+          <div class="filter-bar">
+            <select id="filterRole" aria-label="Filtrar por rol">
+              <option value="">Todos los roles</option>
+            </select>
+            <select id="filterIntent" aria-label="Filtrar por intención">
+              <option value="">Todas las intenciones</option>
+            </select>
+            <label class="inline-check">
+              <input id="filterEmailOnly" type="checkbox" />
+              <span>Solo con correo</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="voiceGrid" class="voice-grid"></div>
+
+        <div class="table-wrap" style="margin-top:1.25rem;">
           <table>
             <thead>
               <tr>
                 <th>Fecha</th>
-                <th>Nombre</th>
-                <th>Rol</th>
-                <th>Iglesia</th>
-                <th>País</th>
-                <th>Nota</th>
-                <th>Sugerencias</th>
+                <th>Perfil</th>
+                <th>Frecuencia</th>
+                <th>Herramientas hoy</th>
+                <th>Intención de uso</th>
+                <th>Correo</th>
               </tr>
             </thead>
             <tbody id="surveysBody"></tbody>

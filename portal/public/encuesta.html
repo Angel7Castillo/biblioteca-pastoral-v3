@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="stylesheet" href="/styles.css" />
-  <title>Encuesta Ministerial — Biblioteca Pastoral</title>
+  <title>Encuesta de Investigación Ministerial — Biblioteca Pastoral</title>
 </head>
 <body>
   <header class="navbar">
@@ -16,55 +16,188 @@
       </a>
       <nav class="nav-links">
         <a class="btn btn-outline" href="/">Inicio</a>
-        <a class="btn btn-gold" href="/app">Probar Demo</a>
+        <a class="btn btn-gold" href="/app">Probar Demo en Línea</a>
       </nav>
     </div>
   </header>
 
   <main class="container">
-    <section class="card form-card">
-      <span class="pill">Consulta Ministerial</span>
-      <h1 style="margin:0 0 0.5rem;">Cuéntanos cómo sirve en tu ministerio</h1>
-      <p style="margin:0 0 1.5rem;color:var(--slate-300);">
-        Tus comentarios nos ayudan a seguir mejorando esta herramienta gratuita para la obra cristiana.
+    <section class="card survey-shell">
+      <span class="pill">Investigación Ministerial · 2–3 minutos</span>
+      <h1 class="survey-title">¿Cómo preparas y organizas hoy tus estudios y sermones?</h1>
+      <p class="survey-lead">
+        Esta encuesta está dirigida a <strong>pastores, líderes, maestros y estudiantes de seminario</strong>.
+        Queremos conocer cómo recolectas datos, estudias la Biblia y organizas tus bosquejos hoy para mejorar herramientas gratuitas al servicio de la iglesia.
       </p>
 
       <form id="surveyForm">
-        <div class="field">
-          <label for="nombre">Nombre y apellido *</label>
-          <input id="nombre" name="nombre" required maxlength="120" />
+        <!-- BLOQUE 1 -->
+        <fieldset class="survey-block">
+          <legend class="block-header">
+            <span class="block-num">1</span>
+            <span>Tu perfil ministerial</span>
+          </legend>
+
+          <div class="field">
+            <label for="rol">¿Cuál es tu rol principal? *</label>
+            <select id="rol" name="rol" required>
+              <option value="">Selecciona una opción...</option>
+              <option value="Pastor / Pastora">Pastor / Pastora</option>
+              <option value="Líder de ministerio o célula">Líder de ministerio, jóvenes o célula</option>
+              <option value="Maestro/a de Escuela Dominical">Maestro/a de Escuela Dominical o Discipulado</option>
+              <option value="Estudiante de Seminario">Estudiante de Seminario / Instituto Bíblico</option>
+              <option value="Predicador laico / Otro">Predicador laico / Otro</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="frecuencia">¿Con qué frecuencia preparas sermones, estudios o clases? *</label>
+            <select id="frecuencia" name="frecuencia" required>
+              <option value="">Selecciona una opción...</option>
+              <option value="Varias veces por semana">Varias veces por semana</option>
+              <option value="Semanal">Una vez por semana</option>
+              <option value="Quincenal o mensual">Quincenal o mensual</option>
+              <option value="Ocasional">Ocasional / por invitación</option>
+            </select>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="nombre">Nombre o apodo (opcional · puede ser anónimo)</label>
+              <input id="nombre" name="nombre" maxlength="120" placeholder="Ej. Pastor Samuel" />
+            </div>
+            <div class="field">
+              <label for="pais">País (opcional)</label>
+              <input id="pais" name="pais" maxlength="80" placeholder="Ej. Uruguay, México, Colombia" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="iglesia">Iglesia, seminario o ministerio (opcional)</label>
+            <input id="iglesia" name="iglesia" maxlength="140" />
+          </div>
+        </fieldset>
+
+        <!-- BLOQUE 2 -->
+        <fieldset class="survey-block">
+          <legend class="block-header">
+            <span class="block-num">2</span>
+            <span>Cómo recolectas datos y preparas tus enseñanzas hoy</span>
+          </legend>
+
+          <div class="field">
+            <label>¿Dónde redactas y guardas hoy tus bosquejos o apuntes de estudio? (marca todas las que apliquen)</label>
+            <div class="choice-grid">
+              <label class="choice-card"><input type="checkbox" name="herramientasActuales" value="Cuadernos o libretas de papel" /><span>Cuadernos o libretas de papel</span></label>
+              <label class="choice-card"><input type="checkbox" name="herramientasActuales" value="Word / Google Docs" /><span>Word / Google Docs</span></label>
+              <label class="choice-card"><input type="checkbox" name="herramientasActuales" value="Notas del celular (Keep / Notes / WhatsApp)" /><span>Notas del celular (Keep, Notes, WhatsApp)</span></label>
+              <label class="choice-card"><input type="checkbox" name="herramientasActuales" value="Apps bíblicas (YouVersion / e-Sword / Logos)" /><span>Apps bíblicas (YouVersion, e-Sword, Logos)</span></label>
+              <label class="choice-card"><input type="checkbox" name="herramientasActuales" value="Notion / Obsidian / OneNote" /><span>Notion / Obsidian / OneNote</span></label>
+              <label class="choice-card"><input type="checkbox" name="herramientasActuales" value="Otro" /><span>Otra herramienta</span></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="estudioProfundo">Al consultar concordancia Strong, diccionarios o referencias bíblicas, ¿cómo lo haces hoy?</label>
+            <select id="estudioProfundo" name="estudioProfundo">
+              <option value="Busco en páginas web / Google">Busco en varias páginas web / Google</option>
+              <option value="Uso otra app o software aparte">Uso otra app o software aparte</option>
+              <option value="Uso libros y diccionarios impresos">Uso libros y diccionarios impresos</option>
+              <option value="Casi no uso Strong por falta de tiempo">Casi no uso Strong o diccionarios porque toma mucho tiempo</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="usoEnPulpito">Al predicar o dar clases, ¿qué llevas al púlpito o aula?</label>
+            <select id="usoEnPulpito" name="usoEnPulpito">
+              <option value="Hojas impresas / cuaderno">Hojas impresas / cuaderno</option>
+              <option value="Tablet o celular">Tablet o celular</option>
+              <option value="Laptop / computadora">Laptop / computadora</option>
+              <option value="Combinación de papel y digital">Combinación de papel y digital</option>
+            </select>
+          </div>
+        </fieldset>
+
+        <!-- BLOQUE 3 -->
+        <fieldset class="survey-block">
+          <legend class="block-header">
+            <span class="block-num">3</span>
+            <span>Principales dificultades y dolores actuales</span>
+          </legend>
+
+          <div class="field">
+            <label>¿Qué problemas enfrentas con más frecuencia? (marca todos los que te pasen)</label>
+            <div class="choice-grid">
+              <label class="choice-card"><input type="checkbox" name="dolores" value="Notas dispersas entre cuadernos, Word y celular" /><span>Notas dispersas entre cuadernos, Word y celular</span></label>
+              <label class="choice-card"><input type="checkbox" name="dolores" value="Cuesta encontrar bosquejos o versículos previos" /><span>Me cuesta encontrar bosquejos o versículos que ya preparé</span></label>
+              <label class="choice-card"><input type="checkbox" name="dolores" value="Dependencia de internet en el templo o estudio" /><span>Dependo de internet para consultar recursos</span></label>
+              <label class="choice-card"><input type="checkbox" name="dolores" value="Desorden al planificar series y calendario" /><span>Desorden al planificar series de predicación y calendario</span></label>
+              <label class="choice-card"><input type="checkbox" name="dolores" value="Tiempo perdido al dar formato para imprimir o PDF" /><span>Pierdo tiempo dando formato para imprimir o exportar PDF</span></label>
+              <label class="choice-card"><input type="checkbox" name="dolores" value="Demasiadas herramientas separadas" /><span>Uso demasiadas herramientas separadas (Biblia + diccionario + editor)</span></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="frustracionActual">¿Qué es lo más frustrante de tu método actual al preparar una enseñanza? (opcional)</label>
+            <textarea id="frustracionActual" name="frustracionActual" rows="3" maxlength="600" placeholder="Cuéntanos brevemente qué te hace perder más tiempo o energía..."></textarea>
+          </div>
+        </fieldset>
+
+        <!-- PRESENTACION BIBLIOTECA PASTORAL + BLOQUE 4 -->
+        <div class="bp-showcase">
+          <div class="bp-showcase-badge">Conoce Biblioteca Pastoral · 100% Libre y Gratuita</div>
+          <h2>Un solo lugar, privado y sin internet, para toda tu preparación</h2>
+          <p>
+            <strong>Biblioteca Pastoral</strong> es una aplicación gratuita (sin anuncios ni suscripciones) desarrollada para la obra cristiana.
+            Integra en un solo espacio: <strong>Biblia RVR1909 + Diccionario Strong sin internet</strong>, editor de bosquejos,
+            organización por <strong>Series y Calendario</strong>, notas bíblicas insertables, <strong>Modo Púlpito</strong> y
+            exportación directa a <strong>PDF A4 listo para imprimir</strong>. Disponible oficialmente para <strong>Windows (Microsoft Store)</strong> y en <strong>Demo Web</strong>.
+          </p>
         </div>
-        <div class="field">
-          <label for="rol">Rol ministerial *</label>
-          <input id="rol" name="rol" required maxlength="80" placeholder="Ej. Pastor Principal, Maestro, Líder" />
+
+        <fieldset class="survey-block">
+          <legend class="block-header">
+            <span class="block-num">4</span>
+            <span>Tu opinión sobre Biblioteca Pastoral</span>
+          </legend>
+
+          <div class="field">
+            <label>Sabiendo esto, ¿usarías Biblioteca Pastoral en tu ministerio o seminario? *</label>
+            <div class="choice-grid choice-grid-single">
+              <label class="choice-card"><input type="radio" name="intencionUso" value="Sí, definitivamente la usaría" required /><span>Sí, definitivamente la usaría</span></label>
+              <label class="choice-card"><input type="radio" name="intencionUso" value="Probablemente sí, quiero probarla" required /><span>Probablemente sí, quiero probarla</span></label>
+              <label class="choice-card"><input type="radio" name="intencionUso" value="Tal vez, según las funciones" required /><span>Tal vez, según las funciones</span></label>
+              <label class="choice-card"><input type="radio" name="intencionUso" value="No, estoy cómodo con lo que uso hoy" required /><span>No, estoy cómodo con lo que uso hoy</span></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>¿Qué funciones te aportarían mayor valor? (marca tus favoritas)</label>
+            <div class="choice-grid">
+              <label class="choice-card"><input type="checkbox" name="funcionesValoradas" value="Biblia + Strong 100% sin internet" /><span>Biblia + Diccionario Strong 100% sin internet</span></label>
+              <label class="choice-card"><input type="checkbox" name="funcionesValoradas" value="Organización por Series y Calendario" /><span>Organización de bosquejos por Series y Calendario</span></label>
+              <label class="choice-card"><input type="checkbox" name="funcionesValoradas" value="Notas bíblicas insertables al bosquejo" /><span>Notas bíblicas rápidas que se insertan al bosquejo</span></label>
+              <label class="choice-card"><input type="checkbox" name="funcionesValoradas" value="Exportación directa a PDF A4 limpio" /><span>Exportación directa a PDF A4 listo para imprimir</span></label>
+              <label class="choice-card"><input type="checkbox" name="funcionesValoradas" value="Modo Púlpito (lectura clara)" /><span>Modo Púlpito (lectura clara en pantalla)</span></label>
+              <label class="choice-card"><input type="checkbox" name="funcionesValoradas" value="Multi-perfil local y respaldo privado" /><span>Varios perfiles locales y respaldo privado en mi PC</span></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="funcionDeseada">¿Qué función indispensable te gustaría que agreguemos? (opcional)</label>
+            <textarea id="funcionDeseada" name="funcionDeseada" rows="3" maxlength="600" placeholder="Ej. Otra traducción bíblica, plantillas de células, notas de consejería..."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="email">Correo electrónico (opcional — solo si deseas aviso de la versión oficial en Microsoft Store)</label>
+            <input id="email" name="email" type="email" maxlength="140" placeholder="tu@correo.com" />
+          </div>
+        </fieldset>
+
+        <div class="actions-row">
+          <button class="btn btn-primary" type="submit">Enviar encuesta</button>
+          <a class="btn btn-gold" href="/app">Probar Demo en Línea</a>
         </div>
-        <div class="field">
-          <label for="iglesia">Iglesia o ministerio</label>
-          <input id="iglesia" name="iglesia" maxlength="140" />
-        </div>
-        <div class="field">
-          <label for="pais">País</label>
-          <input id="pais" name="pais" maxlength="80" />
-        </div>
-        <div class="field">
-          <label for="email">Correo electrónico (opcional)</label>
-          <input id="email" name="email" type="email" maxlength="140" />
-        </div>
-        <div class="field">
-          <label for="valoracion">Valoración general (1 a 5)</label>
-          <select id="valoracion" name="valoracion">
-            <option value="5">5 — Excelente</option>
-            <option value="4">4 — Muy buena</option>
-            <option value="3">3 — Buena</option>
-            <option value="2">2 — Puede mejorar</option>
-            <option value="1">1 — Necesita cambios</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="sugerencias">Sugerencias o funciones deseadas</label>
-          <textarea id="sugerencias" name="sugerencias" rows="4" maxlength="1000"></textarea>
-        </div>
-        <button class="btn btn-primary" type="submit">Enviar encuesta</button>
         <div id="surveyStatus" class="status-msg" role="status" aria-live="polite"></div>
       </form>
     </section>
