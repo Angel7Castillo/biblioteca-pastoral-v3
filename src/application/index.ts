@@ -16,3 +16,4 @@ export * from './use-cases/ManageTeachingsUseCase';
 export * from './use-cases/ManageBibleNotesUseCase';
 export * from './use-cases/ExportBackupUseCase';
 export * from './use-cases/ImportBackupUseCase';
+export * from './use-cases/SeedDemoWorkspaceUseCase';

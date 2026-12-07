@@ -9,6 +9,7 @@ import {
   ManageProfilesUseCase,
   ManageSeriesUseCase,
   ManageTeachingsUseCase,
+  SeedDemoWorkspaceUseCase,
 } from '@application/index';
 import { SqlJsStorageEngine } from '@infrastructure/database/SqlJsStorageEngine';
 import { SqlMinisterProfileRepository } from '@infrastructure/database/SqlMinisterProfileRepository';
@@ -28,6 +29,7 @@ export interface AppContainer {
   readonly notes: ManageBibleNotesUseCase;
   readonly exportBackup: ExportBackupUseCase;
   readonly importBackup: ImportBackupUseCase;
+  readonly seedDemo: SeedDemoWorkspaceUseCase;
   readonly bible: IBibleRepository;
   readonly strong: IStrongConcordanceRepository;
   readonly exporter: IDocumentExporter;
@@ -51,9 +53,37 @@ function createRuntimeClockProvider(): IdClockProvider {
   };
 }
 
+const DEMO_SEED_STORAGE_KEY = 'bp_demo_seeded_v1';
+
+function isWebDemoEnvironment(): boolean {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+  return !('__TAURI_INTERNALS__' in window);
+}
+
+function hasDemoSeedFlag(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(DEMO_SEED_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markDemoSeedFlag(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(DEMO_SEED_STORAGE_KEY, '1');
+  } catch {
+    // Ignorar en navegadores con almacenamiento restringido
+  }
+}
+
 export async function createAppContainer(options?: {
   readonly persistToIndexedDb?: boolean;
   readonly wasmUrl?: string;
+  readonly seedDemoData?: boolean;
 }): Promise<AppContainer> {
   const engine = new SqlJsStorageEngine({
     persistToIndexedDb: options?.persistToIndexedDb ?? true,
@@ -81,6 +111,7 @@ export async function createAppContainer(options?: {
     provider,
   );
   const importBackup = new ImportBackupUseCase(seriesRepo, teachingRepo, noteRepo, provider);
+  const seedDemo = new SeedDemoWorkspaceUseCase(series, teachings, notes);
 
   const offlineBible = new OfflineRvr1909BibleAdapter();
   const onlineBible = new BollsOnlineBibleFetcher();
@@ -89,14 +120,29 @@ export async function createAppContainer(options?: {
   const exporter = new DocumentExporter();
 
   // Garantiza que siempre exista al menos un perfil ministerial inicial
-  const existingProfiles = await profiles.list();
+  let existingProfiles = await profiles.list();
   if (existingProfiles.length === 0) {
-    await profiles.create({
+    const initialProfile = await profiles.create({
       name: 'Pastor Principal',
       churchName: 'Iglesia Local',
       role: 'Pastor',
       avatarColor: '#0F766E',
     });
+    existingProfiles = [initialProfile];
+  }
+
+  // En Demo Web en línea, precarga 5 ejemplos pastorales la primera vez para mostrar la suite completa
+  const shouldSeedDemo =
+    options?.seedDemoData !== undefined
+      ? options.seedDemoData
+      : isWebDemoEnvironment() && !hasDemoSeedFlag();
+
+  const firstProfile = existingProfiles[0];
+  if (shouldSeedDemo && firstProfile) {
+    const seedResult = await seedDemo.execute(firstProfile.id);
+    if (seedResult.seeded && options?.seedDemoData === undefined) {
+      markDemoSeedFlag();
+    }
   }
 
   return {
@@ -106,6 +152,7 @@ export async function createAppContainer(options?: {
     notes,
     exportBackup,
     importBackup,
+    seedDemo,
     bible,
     strong,
     exporter,
