@@ -9,7 +9,7 @@ Desarrollado por **Tech Service — Desarrollo de Aplicaciones** (Ángel Castill
 ## Arquitectura y Stack
 
 - **Arquitectura**: Clean Architecture (`src/domain`, `src/application`, `src/infrastructure`, `src/main`)
-- **Stack**: TypeScript (`strict`) · React · Vite · Zod · IndexedDB · Vitest · Playwright
+- **Stack**: TypeScript (`strict`) · React · Vite · Tailwind CSS v4 · Tiptap · Zod · SQLite (FTS5) · Vitest · Playwright
 - **Plataformas**: Web PWA · Windows Desktop (Tauri 2.0) · Android (Capacitor)
 - **Especificación funcional (SDD)**: Ver [`spec.md`](./spec.md)
 - **Guía para agentes y colaboradores**: Ver [`AGENTS.md`](./AGENTS.md)

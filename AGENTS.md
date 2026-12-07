@@ -12,8 +12,8 @@
 ---
 
 ## 2. Stack y Comandos Exactos
-- **Lenguaje / Framework**: TypeScript (`"strict": true`) + React + Vite + Zod
-- **Persistencia local**: IndexedDB (almacenamiento escalable offline-first con índices por `userId`)
+- **Lenguaje / Framework**: TypeScript (`"strict": true`) + React + Vite + Tailwind CSS v4 + Tiptap + Zod
+- **Persistencia local**: SQLite Real + FTS5 (nativo en Windows Tauri / Android Capacitor; adaptador Web SQLite WASM / IndexedDB detrás de puertos Clean Architecture) con índices por `userId`
 - **Empaquetado multiplataforma**: Web PWA + Tauri 2.0 (Windows `.msix`) + Capacitor (Android `.aab`/`.apk`)
 - **Comandos** *(se activan a partir de Fase 2)*:
   - Instalar dependencias: `npm install`

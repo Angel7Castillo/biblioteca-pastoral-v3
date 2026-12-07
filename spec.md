@@ -1,7 +1,7 @@
 # Especificación del Proyecto (SDD) — Biblioteca Pastoral v3
 
 > **Metodología**: Sistema BIG — Fase 1 (`M017`, `M018`, `M102`) · **Nivel SDD**: Spec-Anchored  
-> **Estado**: `En revisión (Gate 1)` · **Versión objetivo**: `3.0.0`  
+> **Estado**: `Aprobado (Gate 1)` · **Versión objetivo**: `3.0.0`  
 > **Identificador de Paquete (`applicationId`)**: `com.techservice.bibliotecapastoral`  
 > **Marca y Autoría**: Tech Service — Desarrollo de Aplicaciones (`Tech Service` · Ángel Castillo · `servicios.angelcastillo@gmail.com` · *"Tecnología al Servicio de la Obra Cristiana"*, Romanos 12:6-8)  
 > **Naturaleza del Software**: 100% Libre y Gratuito para la Obra Cristiana (sin costo, sin anuncios, privacidad 100% local).
@@ -25,9 +25,9 @@ Se parte desde cero aplicando Clean Architecture estricta y extrayendo únicamen
 
 | Prioridad | Funcionalidad | Origen vs v2 | Notas / Límite |
 | :--- | :--- | :--- | :--- |
-| **Must have (v3.0)** | **Persistencia local escalable (IndexedDB + repositorio transaccional)** | Mejora crítica | Reemplaza `localStorage` (~5 MB) por IndexedDB (y capa compatible con SQLite nativo en Tauri/Capacitor). Aislamiento estricto por `userId`. |
+| **Must have (v3.0)** | **Persistencia local escalable (SQLite Real + FTS5)** | Mejora crítica | Reemplaza `localStorage` (~5 MB) por **SQLite real con FTS5** (archivo `.db` nativo en Windows Tauri / Android Capacitor y SQLite WASM/OPFS + fallback IndexedDB en Web PWA). Búsqueda instantánea `< 10 ms` y aislamiento estricto por `userId`. |
 | **Must have (v3.0)** | **Gestión completa de Enseñanzas/Bosquejos** | Conservado + Mejorado | CRUD, estados (`DRAFT`, `IN_PROGRESS`, `COMPLETED`, `ARCHIVED`), favoritos, etiquetas, referencias bíblicas, conteo de palabras y búsqueda rápida. |
-| **Must have (v3.0)** | **Editor Enriquecido Homilético Moderno** | Mejorado | Estructura clara de sermón (título, pasaje base, puntos principales, ilustraciones, aplicación), inserción directa de citas bíblicas y términos Strong, autoguardado seguro. |
+| **Must have (v3.0)** | **Editor Enriquecido Homilético Moderno (Tiptap)** | Mejorado | Editor profesional basado en **Tiptap (ProseMirror)** con bloques nativos para citas bíblicas, léxico Strong, ilustraciones y aplicación práctica, autoguardado seguro y salida limpia a Markdown/DOCX/PDF. |
 | **Must have (v3.0)** | **Lector Bíblico Híbrido Multiversión + Comparador Paralelo** | Conservado + Mejorado | `RVR1909` 100% offline embebida + catálogo de versiones online con caché LRU en IndexedDB y fallback offline transparente. |
 | **Must have (v3.0)** | **Concordancia Strong (Hebreo/Griego) + Glosario Teológico Offline** | Conservado | Búsqueda por código (`H1–H8674`, `G1–G5624`), lema o término en español, 100% offline. |
 | **Must have (v3.0)** | **Notas Bíblicas Exegéticas por Versículo** | Conservado + Mejorado | Notas vinculadas a `BibleRef`, etiquetables, buscables y aisladas por perfil ministerial. |
@@ -39,7 +39,8 @@ Se parte desde cero aplicando Clean Architecture estricta y extrayendo únicamen
 | **Must have (v3.0)** | **Exportación Multi-Formato (PDF / DOCX / Markdown + Impresión)** | Nuevo + Mejorado | Exportación limpia lista para imprimir o compartir: PDF (impresión/generación limpia), `.docx` editable y `.md` (Markdown). |
 | **Must have (v3.0)** | **Rediseño UI/UX con Design System Limpio y Responsive** | Nuevo | Tokens de diseño consistentes, modo claro por defecto + modo oscuro, navegación fluida en escritorio y móvil, WCAG AA. |
 | **Must have (v3.0)** | **Internacionalización (i18n) modular en 6 idiomas** | Conservado + Mejorado | `es`, `en`, `pt`, `de`, `fr`, `hi` en archivos JSON/TS modulares por idioma (sin monolito único). |
-| **Should have (v3.1)** | **Empaquetado nativo Windows (Tauri 2.0 `.msix`) y Android (Capacitor `.aab`/`.apk`)** | Conservado | Una vez validado el núcleo Web PWA en Gates 1–5, empaquetar las salidas nativas para Microsoft Store y Google Play con el mismo `applicationId`. |
+| **Should have (v3.1)** | **Empaquetado nativo Windows (Tauri 2.0 `.msix` / `.exe`) y Android (Capacitor `.aab`/`.apk`)** | Conservado | Nueva publicación en Microsoft Store (separada de V2; migración vía importador v2→v3) + Android Google Play (`com.techservice.bibliotecapastoral`). |
+| **Should have (v3.1)** | **Módulo Web de Acompañamiento: Encuesta Pastoral + Panel de Métricas rediseñados** | Mejorado | Rediseño UI/UX moderno de `/encuesta` y del Panel de Métricas (`/m3tr1c4s`) con autenticación endurecida vía variables de entorno (cero secretos en código fuente). Se construye tras completar el núcleo de la App V3. |
 | **Should have (v3.1)** | **PWA instalable con Service Worker offline real** | Mejora | Caché de assets estáticos + precarga offline confiable en navegadores de escritorio y móvil. |
 | **Could have (v3.2)** | **Búsqueda global unificada (`Ctrl+K`)** | Nuevo | Buscar simultáneamente en bosquejos, series, notas bíblicas, versículos y Strong desde una paleta de comandos. |
 | **Could have (v3.2)** | **Plantillas de bosquejo homilético** | Nuevo | Plantillas predefinidas (Expositivo, Temático, Biográfico, Estudio Bíblico) al crear una nueva enseñanza. |
@@ -64,6 +65,7 @@ Se parte desde cero aplicando Clean Architecture estricta y extrayendo únicamen
 - **RF-10 (Modo Púlpito)**: El sistema debe ofrecer una vista libre de distracciones para predicación con control de tamaño de letra, tema de contraste, desplazamiento suave y cronómetro configurable con alertas visuales de tiempo restante.
 - **RF-11 (Respaldo v3 y Migración v1/v2)**: El sistema debe exportar un respaldo JSON v3 completo por perfil (perfil + series + enseñanzas + notas) e importar respaldos v3, v2 (`biblioteca-pastoral-backup` v2.0) y v1 legacy validando estrictamente con Zod y sin duplicar ni corromper registros existentes.
 - **RF-12 (Internacionalización)**: El sistema debe permitir cambiar en vivo entre los 6 idiomas (`es`, `en`, `pt`, `de`, `fr`, `hi`) persistiendo la preferencia local.
+- **RF-13 (Módulo Web: Encuesta y Panel de Métricas — Fase posterior al núcleo App)**: Rediseñar la Encuesta Pastoral (`/encuesta`) y el Panel de Métricas de administración con visualización clara de respuestas, descargas y visitas, filtros, exportación CSV/JSON y autenticación segura basada en variables de entorno (sin credenciales en el repositorio público).
 
 ### 3.2 Requisitos No Funcionales (RNF — Atributos de Calidad)
 - **Rendimiento**:
@@ -89,7 +91,7 @@ Se parte desde cero aplicando Clean Architecture estricta y extrayendo únicamen
 ### 3.3 Requisitos de Dominio
 - **Gratuidad Total**: Software 100% libre y gratuito para la obra cristiana. Prohibido incluir anuncios, suscripciones, paywalls o solicitudes de pago.
 - **Terminología Comercial Tech Service**: En cualquier texto o documentación del ecosistema Tech Service está prohibido usar *"Vitalicio"*, *"Vitalicia"* o *"Lifetime"* (usar **"Pago Único"** solo cuando aplique a otros productos).
-- **Continuidad de Identidad en Tiendas**: Mantener `applicationId = com.techservice.bibliotecapastoral` y compatibilidad de publicación en Microsoft Store (`TechService.BibliotecaPastoral`) y Google Play Store (API 36+).
+- **Continuidad de Identidad en Tiendas**: En Windows se registrará como **nueva publicación en Microsoft Store** (por lo que el importador v2 → v3 es indispensable dado el aislamiento MSIX), manteniendo además la compatibilidad de publicación en Google Play (`com.techservice.bibliotecapastoral`) y la actualización posterior de la web existente (`bibliotecapastoral.org`).
 - **Respeto Legal de Traducciones Bíblicas**: Solo embebemos offline textos de Dominio Público (como `RVR1909`). Las versiones modernas con derechos de autor solo se consultan online con aviso de atribución y caché temporal acotada (LRU).
 
 ---
@@ -168,14 +170,15 @@ Se parte desde cero aplicando Clean Architecture estricta y extrayendo únicamen
   - `src/application/`: Casos de uso y DTOs validados con Zod. Solo importa de `src/domain/`.
   - `src/infrastructure/`: Adaptadores IndexedDB (Dexie o `idb`), adaptadores bíblicos (`RVR1909` offline + híbrido LRU), adaptador Strong, exportadores (`Markdown`, `DOCX`, `PDF`), i18n y UI React.
   - `src/main/`: Composition Root (inyección de dependencias) y arranque de la aplicación.
-- **Stack Propuesto**:
-  - **Lenguaje y Build**: TypeScript 5.x (`"strict": true`) + React 19 (o 18 LTS) + Vite 6.
-  - **Estilos / Design System**: Tailwind CSS v4 (o CSS Modules + design tokens) + `lucide-react` para iconografía limpia.
-  - **Persistencia**: IndexedDB (`idb` o `dexie`) con esquema versionado e índices por `userId`, `seriesId`, `preachDate` y `reference`.
+- **Stack Decidido**:
+  - **Lenguaje y Build**: TypeScript 5.x (`"strict": true`) + React 18/19 + Vite 6.
+  - **Estilos / Design System**: **Tailwind CSS v4** + primitivos accesibles (WCAG AA) + `lucide-react`.
+  - **Editor Homilético**: **Tiptap (ProseMirror)** con extensiones limpias para citas bíblicas, términos Strong, listas y exportación estructurada.
+  - **Persistencia**: **SQLite real + FTS5** detrás de los puertos de Clean Architecture (`tauri-plugin-sql` en Windows, `@capacitor-community/sqlite` en Android y adaptador SQLite WASM / IndexedDB en Web PWA), con esquema versionado e índices por `userId`, `seriesId`, `preachDate` y `reference`.
   - **Validación**: `zod`.
   - **Exportación**: `docx` (para `.docx` nativo offline), generador puro para `.md` y plantilla de impresión/PDF limpia.
   - **Testing y Calidad**: Vitest + Testing Library (Unit/Integration `>= 80%`) + Playwright (E2E y verificación visual) + ESLint + Prettier.
-  - **Empaquetado Multiplataforma (Fase 6 / v3.1)**: Tauri 2.0 (Windows `.msix`) + Capacitor 6+ (Android `.aab`/`.apk`).
+  - **Empaquetado Multiplataforma y Portal Web (v3.1)**: Tauri 2.0 (Windows `.msix`/`.exe`), Capacitor 6+ (Android `.aab`/`.apk`) y rediseño del Módulo Web (`Encuesta` + `Panel de Métricas` seguro).
 - **Riesgos y Supuestos**:
   - **Datos bíblicos offline**: Se reutilizarán exclusivamente los activos de datos públicos (`es_rvr1909.json` y datos Strong) verificando su integridad y cargándolos bajo demanda (*lazy chunks*) para no penalizar el bundle inicial.
   - **Compatibilidad de nombres en series v2 → v3**: En v2 `series` era un `string | null`; al importar un backup v2 en v3 se crearán entidades `Series` deduplicadas por nombre normalizado para ese `userId`.
