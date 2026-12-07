@@ -36,9 +36,15 @@ def run_remote(ssh: paramiko.SSHClient, cmd: str) -> tuple[int, str, str]:
     return code, stdout.read().decode("utf-8", errors="ignore"), stderr.read().decode("utf-8", errors="ignore")
 
 
-def upload_tree(sftp: paramiko.SFTPClient, ssh: paramiko.SSHClient, local_root: Path, remote_root: str) -> None:
+def upload_tree(
+    sftp: paramiko.SFTPClient,
+    ssh: paramiko.SSHClient,
+    local_root: Path,
+    remote_root: str,
+    exclude_dirs: tuple[str, ...] = ("node_modules",),
+) -> None:
     for root, dirs, files in os.walk(local_root):
-        dirs[:] = [d for d in dirs if d not in ("data", "node_modules")]
+        dirs[:] = [d for d in dirs if d not in exclude_dirs]
         rel = os.path.relpath(root, local_root)
         target_dir = remote_root if rel == "." else posixpath.join(remote_root, rel.replace("\\", "/"))
         run_remote(ssh, f"mkdir -p '{target_dir}'")
@@ -140,8 +146,8 @@ def main() -> None:
 
         run_remote(ssh, f"rm -rf {REMOTE_APP_ROOT}/dist {REMOTE_APP_ROOT}/portal")
         print("Subiendo portal/ y dist/...")
-        upload_tree(sftp, ssh, PORTAL_DIR, f"{REMOTE_APP_ROOT}/portal")
-        upload_tree(sftp, ssh, DIST_DIR, f"{REMOTE_APP_ROOT}/dist")
+        upload_tree(sftp, ssh, PORTAL_DIR, f"{REMOTE_APP_ROOT}/portal", exclude_dirs=("data", "node_modules"))
+        upload_tree(sftp, ssh, DIST_DIR, f"{REMOTE_APP_ROOT}/dist", exclude_dirs=("node_modules",))
 
         with sftp.file("/etc/systemd/system/bp-portal.service", "w") as f:
             f.write(build_systemd_unit(admin_token, ms_store_url, portal_port))

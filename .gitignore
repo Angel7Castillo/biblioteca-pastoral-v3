@@ -25,6 +25,7 @@ android/app/release/
 android/.gradle/
 android/build/
 src-tauri/target/
+src-tauri/gen/
 portal/data/
 dist-msix-staging/
 packaging/store-assets/*.msix
