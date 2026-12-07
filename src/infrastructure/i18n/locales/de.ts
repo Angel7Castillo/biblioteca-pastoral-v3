@@ -1,7 +1,7 @@
 import { TranslationDictionary } from '../types';
 
 export const de: TranslationDictionary = {
-  appName: 'Pastoralbibliothek v3',
+  appName: 'Pastoralbibliothek',
   tagline: 'Technologie im Dienst der christlichen Arbeit',
   freeBadge: '100% Kostenlos & Frei',
   nav: {

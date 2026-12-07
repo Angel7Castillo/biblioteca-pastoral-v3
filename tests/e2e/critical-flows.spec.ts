@@ -9,7 +9,7 @@ test.describe('Biblioteca Pastoral v3 — Flujos Críticos E2E', () => {
     page.on('pageerror', (err) => consoleErrors.push(err.message));
 
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Biblioteca Pastoral v3' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Biblioteca Pastoral', exact: true })).toBeVisible();
     await expect(page.getByText('100% Libre y Gratuito', { exact: true })).toBeVisible();
 
     // Verifica cambio real de clase .dark y color de fondo computado (regresión Tailwind v4)
@@ -32,7 +32,7 @@ test.describe('Biblioteca Pastoral v3 — Flujos Críticos E2E', () => {
     });
 
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Biblioteca Pastoral v3' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Biblioteca Pastoral', exact: true })).toBeVisible();
 
     // 1. Crear bosquejo (abre vista Editor independiente con solo exportación PDF A4)
     await page.getByRole('button', { name: /Nuevo Bosquejo/i }).first().click();
@@ -104,7 +104,7 @@ test.describe('Biblioteca Pastoral v3 — Flujos Críticos E2E', () => {
     // Escritorio: sidebar colapsable y cero scroll horizontal
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
-    await expect(page.getByRole('heading', { name: 'Biblioteca Pastoral v3' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Biblioteca Pastoral', exact: true })).toBeVisible();
 
     const collapseBtn = page.getByRole('button', { name: /Contraer menú lateral/i });
     await expect(collapseBtn).toBeVisible();

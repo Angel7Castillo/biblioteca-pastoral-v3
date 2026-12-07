@@ -1,7 +1,7 @@
 import { TranslationDictionary } from '../types';
 
 export const hi: TranslationDictionary = {
-  appName: 'पास्टोरल लाइब्रेरी v3',
+  appName: 'पास्टोरल लाइब्रेरी',
   tagline: 'मसीही सेवा के लिए प्रौद्योगिकी',
   freeBadge: '100% निःशुल्क और स्वतंत्र',
   nav: {

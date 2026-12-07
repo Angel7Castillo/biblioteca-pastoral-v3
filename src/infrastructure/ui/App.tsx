@@ -209,7 +209,7 @@ export const App: React.FC = () => {
     return (
       <main className="flex min-h-screen items-center justify-center p-6">
         <div role="alert" className="max-w-md rounded-xl border border-red-200 bg-red-50 p-6 text-red-800">
-          <h1 className="font-bold">Error al iniciar Biblioteca Pastoral v3</h1>
+          <h1 className="font-bold">Error al iniciar Biblioteca Pastoral</h1>
           <p className="mt-2 text-sm">{bootError}</p>
         </div>
       </main>
@@ -446,7 +446,7 @@ export const App: React.FC = () => {
           </main>
 
           <footer className="mt-12 border-t border-slate-200 px-4 py-6 pb-20 text-center text-xs text-slate-500 md:pb-6 dark:border-slate-800 dark:text-slate-400">
-            Biblioteca Pastoral v3 · Tech Service — Desarrollo de Aplicaciones · Ángel Castillo · 100% Libre y Gratuito para la Obra Cristiana (Romanos 12:6-8)
+            Biblioteca Pastoral · Tech Service — Desarrollo de Aplicaciones · Ángel Castillo · 100% Libre y Gratuito para la Obra Cristiana (Romanos 12:6-8)
           </footer>
         </div>
       </div>
