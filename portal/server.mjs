@@ -33,11 +33,11 @@ function timingSafeTokenMatch(provided, expected) {
   return crypto.timingSafeEqual(a, b);
 }
 
-function setSecurityHeaders(res) {
-  res.setHeader(
-    'Content-Security-Policy',
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self';",
-  );
+function setSecurityHeaders(res, { allowWasm = false } = {}) {
+  const csp = allowWasm
+    ? "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://bolls.life; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self';"
+    : "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self';";
+  res.setHeader('Content-Security-Policy', csp);
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'no-referrer');
@@ -81,7 +81,7 @@ async function saveMetrics(filePath, data) {
   await fs.writeFile(filePath, JSON.stringify(data, null, 2), 'utf8');
 }
 
-async function serveStaticFile(res, baseDir, relativePath, replacements = null) {
+async function serveStaticFile(res, baseDir, relativePath, replacements = null, headerOptions = {}) {
   const normalized = path.normalize(relativePath).replace(/^(\.\.(\/|\\|$))+/, '');
   const fullPath = path.join(baseDir, normalized);
   if (!fullPath.startsWith(baseDir)) {
@@ -92,7 +92,7 @@ async function serveStaticFile(res, baseDir, relativePath, replacements = null) 
   try {
     const ext = path.extname(fullPath).toLowerCase();
     const mime = MIME_TYPES[ext] || 'application/octet-stream';
-    setSecurityHeaders(res);
+    setSecurityHeaders(res, headerOptions);
     if (replacements && ext === '.html') {
       let html = await fs.readFile(fullPath, 'utf8');
       for (const [token, val] of Object.entries(replacements)) {
@@ -233,7 +233,7 @@ export function createPortalServer(options = {}) {
     }
     if (pathname.startsWith('/app/')) {
       const subPath = pathname === '/app/' ? 'index.html' : pathname.slice(5);
-      await serveStaticFile(res, APP_DIST_DIR, subPath);
+      await serveStaticFile(res, APP_DIST_DIR, subPath, null, { allowWasm: true });
       return;
     }
 

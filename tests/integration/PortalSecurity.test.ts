@@ -37,6 +37,13 @@ describe('Fase 6 — Portal Web, Encuesta y Seguridad de /m3tr1c4s', () => {
     expect(resp.status).toBe(200);
     expect(resp.headers.get('x-content-type-options')).toBe('nosniff');
     expect(resp.headers.get('x-frame-options')).toBe('DENY');
+    expect(resp.headers.get('content-security-policy')).toContain("script-src 'self';");
+    expect(resp.headers.get('content-security-policy')).not.toContain('wasm-unsafe-eval');
+
+    const appResp = await fetch(`${baseUrl}/app/`);
+    expect(appResp.status).toBe(200);
+    expect(appResp.headers.get('content-security-policy')).toContain("script-src 'self' 'wasm-unsafe-eval';");
+    expect(appResp.headers.get('content-security-policy')).toContain('https://bolls.life');
 
     const html = await resp.text();
     expect(html).toContain('Microsoft Store');
