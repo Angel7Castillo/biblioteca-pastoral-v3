@@ -5,13 +5,17 @@ import {
 } from '@infrastructure/bibles/BollsOnlineBibleFetcher';
 
 describe('BollsOnlineBibleFetcher', () => {
-  it('sanitiza HTML/XSS y etiquetas Strong <S>...</S> en respuestas externas', () => {
+  it('sanitiza HTML/XSS (incluso entidades codificadas) y etiquetas Strong <S>...</S>', () => {
     const clean = sanitizeApiVerseText(
-      'Porque de tal manera<S>3779</S> <script>alert(1)</script>amó <b>Dios</b> al mundo &amp; dio a su Hijo.',
+      'Porque de tal manera<S>3779</S> &lt;img src=x onerror=alert(1)&gt;amó <b>Dios</b> al mundo &amp; dio a su Hijo.',
     );
-    expect(clean).toBe('Porque de tal manera alert(1)amó Dios al mundo & dio a su Hijo.');
-    expect(clean).not.toContain('<script>');
+    expect(clean).toBe('Porque de tal manera amó Dios al mundo & dio a su Hijo.');
+    expect(clean).not.toContain('<img');
     expect(clean).not.toContain('<S>');
+  });
+
+  it('rechaza baseUrl sin HTTPS por seguridad de transporte', () => {
+    expect(() => new BollsOnlineBibleFetcher({ baseUrl: 'http://bolls.life' })).toThrow(/HTTPS/);
   });
 
   it('consulta la API de Bolls.life, valida el contrato Zod y mapea a BibleVerseRecord', async () => {

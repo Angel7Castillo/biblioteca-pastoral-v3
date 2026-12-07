@@ -3,44 +3,50 @@ import { BibleVerseRecord } from '@application/ports/IBibleRepository';
 import { OnlineBibleFetcher } from './HybridBibleRepository';
 import { resolveBibleBook } from './bibleBooks';
 
-const BOLLS_VERSION_MAP: Readonly<Record<string, string>> = {
-  RVR1909: 'RV1909',
-  RVR1960: 'RV1960',
-  NTV: 'NTV',
-  LBLA: 'LBLA',
-  NVI: 'NVI',
-  PDT: 'PDT',
-  DHH: 'PDT',
-  TLA: 'PDT',
-  BEAR1569: 'BEAR1569',
-  VULGATA: 'VULG',
-  KJV: 'KJV',
-  ESV: 'ESV',
-  NASB: 'NASB',
-};
+const BOLLS_VERSION_MAP = new Map<string, string>([
+  ['RVR1909', 'RV1909'],
+  ['RVR1960', 'RV1960'],
+  ['NTV', 'NTV'],
+  ['LBLA', 'LBLA'],
+  ['NVI', 'NVI'],
+  ['PDT', 'PDT'],
+  ['DHH', 'PDT'],
+  ['TLA', 'PDT'],
+  ['BEAR1569', 'BEAR1569'],
+  ['VULGATA', 'VULG'],
+  ['KJV', 'KJV'],
+  ['ESV', 'ESV'],
+  ['NASB', 'NASB'],
+]);
 
 const BollsVerseSchema = z.object({
-  verse: z.coerce.number().int().positive(),
-  text: z.string(),
+  verse: z.coerce.number().int().min(1).max(176),
+  text: z.string().max(5000),
 });
 
-const BollsChapterSchema = z.array(BollsVerseSchema);
+const BollsChapterSchema = z.array(BollsVerseSchema).max(200);
 
 const DEFAULT_TIMEOUT_MS = 8000;
+const MAX_CHAPTER_NUMBER = 150;
 
 /**
  * Sanitiza texto proveniente de APIs externas contra XSS y retira etiquetas Strong (<S>1234</S>).
+ * Decodifica entidades básicas ANTES de eliminar etiquetas y finalmente remueve cualquier '<'/'>' residual.
  */
 export function sanitizeApiVerseText(raw: string): string {
-  return raw
+  const truncated = raw.slice(0, 5000);
+  const decoded = truncated
     .replace(/<S>[0-9]+<\/S>/gi, '')
-    .replace(/<[^>]*>?/gm, '')
     .replace(/&nbsp;/g, ' ')
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
+    .replace(/&gt;/g, '>');
+
+  return decoded
+    .replace(/<[^>]*>?/gm, '')
+    .replace(/[<>]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -56,7 +62,11 @@ export class BollsOnlineBibleFetcher implements OnlineBibleFetcher {
     readonly timeoutMs?: number;
   }) {
     this.fetchImpl = options?.fetchImpl ?? ((...args) => fetch(...args));
-    this.baseUrl = (options?.baseUrl ?? 'https://bolls.life').replace(/\/+$/, '');
+    const candidate = (options?.baseUrl ?? 'https://bolls.life').replace(/\/+$/, '');
+    if (!candidate.startsWith('https://')) {
+      throw new Error('La URL base de la API bíblica debe usar HTTPS.');
+    }
+    this.baseUrl = candidate;
     this.timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   }
 
@@ -66,12 +76,12 @@ export class BollsOnlineBibleFetcher implements OnlineBibleFetcher {
     versionCode: string,
   ): Promise<readonly BibleVerseRecord[]> {
     const meta = resolveBibleBook(book);
-    if (!meta || !Number.isInteger(chapter) || chapter < 1) {
+    if (!meta || !Number.isInteger(chapter) || chapter < 1 || chapter > MAX_CHAPTER_NUMBER) {
       return [];
     }
 
     const normalizedCode = versionCode.trim().toUpperCase();
-    const apiCode = BOLLS_VERSION_MAP[normalizedCode];
+    const apiCode = BOLLS_VERSION_MAP.get(normalizedCode);
     if (!apiCode) {
       return [];
     }
@@ -82,7 +92,11 @@ export class BollsOnlineBibleFetcher implements OnlineBibleFetcher {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
     try {
-      const response = await this.fetchImpl(url, { signal: controller.signal });
+      const response = await this.fetchImpl(url, {
+        signal: controller.signal,
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+      });
       if (!response.ok) {
         throw new Error(`Bolls API HTTP ${response.status}`);
       }

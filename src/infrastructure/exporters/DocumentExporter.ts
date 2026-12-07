@@ -218,6 +218,7 @@ export class DocumentExporter implements IDocumentExporter {
 <html lang="es">
 <head>
   <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';" />
   <title>${escapeHtml(teaching.title)}</title>
   <style>
     body { font-family: Georgia, serif; max-width: 740px; margin: 2rem auto; color: #1f2937; line-height: 1.65; }

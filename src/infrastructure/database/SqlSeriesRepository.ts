@@ -65,7 +65,8 @@ export class SqlSeriesRepository implements ISeriesRepository {
          color = excluded.color,
          start_date = excluded.start_date,
          end_date = excluded.end_date,
-         updated_at = excluded.updated_at`,
+         updated_at = excluded.updated_at
+       WHERE series.user_id = excluded.user_id`,
       [
         series.id,
         series.userId,

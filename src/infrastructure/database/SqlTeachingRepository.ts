@@ -97,7 +97,7 @@ export class SqlTeachingRepository implements ITeachingRepository {
       conditions.push('teachings_fts MATCH ?');
       params.push(ftsQuery);
       sql = `SELECT t.* FROM teachings t
-             INNER JOIN teachings_fts ON teachings_fts.teaching_id = t.id
+             INNER JOIN teachings_fts ON teachings_fts.teaching_id = t.id AND teachings_fts.user_id = t.user_id
              WHERE ${conditions.join(' AND ')}
              ORDER BY t.updated_at DESC`;
     } else {
@@ -157,7 +157,8 @@ export class SqlTeachingRepository implements ITeachingRepository {
            is_favorite = excluded.is_favorite,
            word_count = excluded.word_count,
            estimated_minutes = excluded.estimated_minutes,
-           updated_at = excluded.updated_at`,
+           updated_at = excluded.updated_at
+         WHERE teachings.user_id = excluded.user_id`,
         [
           teaching.id,
           teaching.userId,
@@ -179,7 +180,10 @@ export class SqlTeachingRepository implements ITeachingRepository {
       );
 
       if (this.ftsCapability !== 'none') {
-        await this.engine.execute('DELETE FROM teachings_fts WHERE teaching_id = ?', [teaching.id]);
+        await this.engine.execute(
+          'DELETE FROM teachings_fts WHERE teaching_id = ? AND user_id = ?',
+          [teaching.id, teaching.userId],
+        );
         await this.engine.execute(
           `INSERT INTO teachings_fts (teaching_id, user_id, title, summary, content_plain, tags)
            VALUES (?, ?, ?, ?, ?, ?)`,

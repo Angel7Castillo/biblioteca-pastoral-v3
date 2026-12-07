@@ -29,13 +29,13 @@ const DICTIONARIES: Record<SupportedLocale, TranslationDictionary> = {
 const LOCALE_STORAGE_KEY = 'bp_v3_locale';
 
 export function getDictionary(locale: SupportedLocale): TranslationDictionary {
-  return DICTIONARIES[locale] ?? es;
+  return Object.hasOwn(DICTIONARIES, locale) ? DICTIONARIES[locale] : es;
 }
 
 export function loadSavedLocale(): SupportedLocale {
   if (typeof window === 'undefined') return 'es';
   const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY);
-  if (saved && saved in DICTIONARIES) {
+  if (saved && Object.hasOwn(DICTIONARIES, saved)) {
     return saved as SupportedLocale;
   }
   return 'es';

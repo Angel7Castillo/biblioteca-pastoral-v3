@@ -14,6 +14,7 @@ import {
   Redo2,
   Undo2,
 } from 'lucide-react';
+import { sanitizeHtml } from '../utils/sanitize';
 
 interface HomileticEditorProps {
   readonly content: string;
@@ -31,15 +32,16 @@ export const HomileticEditor: React.FC<HomileticEditorProps> = ({
       StarterKit,
       Placeholder.configure({ placeholder }),
     ],
-    content,
+    content: sanitizeHtml(content),
     onUpdate: ({ editor: activeEditor }) => {
       onChange(activeEditor.getHTML());
     },
   });
 
   useEffect(() => {
-    if (editor && content !== editor.getHTML()) {
-      editor.commands.setContent(content, { emitUpdate: false });
+    const clean = sanitizeHtml(content);
+    if (editor && clean !== editor.getHTML()) {
+      editor.commands.setContent(clean, { emitUpdate: false });
     }
   }, [content, editor]);
 

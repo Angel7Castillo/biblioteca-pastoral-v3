@@ -60,10 +60,14 @@ export class LocalTelemetry {
   }
 
   private sanitizeMessage(raw: string): string {
-    // Elimina rutas locales de Windows/Unix y emails para evitar fugas de PII
+    // Trunca antes de regex y elimina rutas locales (Windows/Unix/file/UNC), tokens Bearer y emails
     return raw
-      .replace(/[A-Za-z]:\\[^\s'"]+/g, '<local-path>')
+      .slice(0, 2000)
+      .replace(/file:\/\/\/[^\s'"]+/gi, '<local-path>')
+      .replace(/\\\\[^\s'"\\]+\\[^\s'"]+/g, '<local-path>')
+      .replace(/[A-Za-z]:[\\/][^\s'"]+/g, '<local-path>')
       .replace(/\/(?:Users|home)\/[^\s'"]+/g, '<local-path>')
+      .replace(/Bearer\s+[A-Za-z0-9\-._~+/]+=*/gi, 'Bearer <redacted-token>')
       .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '<redacted-email>')
       .slice(0, 500);
   }

@@ -32,7 +32,7 @@ import { StrongConcordanceView } from './components/StrongConcordanceView';
 import { BibleNotesView } from './components/BibleNotesView';
 import { BackupAndProfilesView } from './components/BackupAndProfilesView';
 import { PulpitModeView } from './components/PulpitModeView';
-import { downloadExportedDocument, openPrintableDocument } from './utils/sanitize';
+import { downloadExportedDocument, openPrintableDocument, sanitizeHtml } from './utils/sanitize';
 
 type ActiveTab = 'teachings' | 'series' | 'calendar' | 'bible' | 'strong' | 'notes' | 'backup';
 
@@ -149,10 +149,11 @@ export const App: React.FC = () => {
 
   const handleInsertIntoSelected = async (htmlSnippet: string) => {
     if (!container || !activeProfileId || !selectedTeaching) return;
+    const safeSnippet = sanitizeHtml(htmlSnippet);
     const updated = await container.teachings.update({
       id: selectedTeaching.id,
       userId: activeProfileId,
-      content: `${selectedTeaching.content}\n${htmlSnippet}`,
+      content: `${selectedTeaching.content}\n${safeSnippet}`,
     });
     await refreshProfileData(container, activeProfileId, searchQuery);
     setSelectedTeaching(updated);

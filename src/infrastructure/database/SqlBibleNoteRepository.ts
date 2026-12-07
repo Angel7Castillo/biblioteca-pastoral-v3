@@ -70,7 +70,7 @@ export class SqlBibleNoteRepository implements IBibleNoteRepository {
       conditions.push('bible_notes_fts MATCH ?');
       params.push(ftsQuery);
       sql = `SELECT n.* FROM bible_notes n
-             INNER JOIN bible_notes_fts ON bible_notes_fts.note_id = n.id
+             INNER JOIN bible_notes_fts ON bible_notes_fts.note_id = n.id AND bible_notes_fts.user_id = n.user_id
              WHERE ${conditions.join(' AND ')}
              ORDER BY n.updated_at DESC`;
     } else {
@@ -117,7 +117,8 @@ export class SqlBibleNoteRepository implements IBibleNoteRepository {
            verse_end = excluded.verse_end,
            content = excluded.content,
            tags_json = excluded.tags_json,
-           updated_at = excluded.updated_at`,
+           updated_at = excluded.updated_at
+         WHERE bible_notes.user_id = excluded.user_id`,
         [
           note.id,
           note.userId,
@@ -133,7 +134,10 @@ export class SqlBibleNoteRepository implements IBibleNoteRepository {
       );
 
       if (this.ftsCapability !== 'none') {
-        await this.engine.execute('DELETE FROM bible_notes_fts WHERE note_id = ?', [note.id]);
+        await this.engine.execute(
+          'DELETE FROM bible_notes_fts WHERE note_id = ? AND user_id = ?',
+          [note.id, note.userId],
+        );
         await this.engine.execute(
           `INSERT INTO bible_notes_fts (note_id, user_id, reference_text, content, tags)
            VALUES (?, ?, ?, ?, ?)`,

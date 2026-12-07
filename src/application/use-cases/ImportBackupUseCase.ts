@@ -106,8 +106,17 @@ export class ImportBackupUseCase {
 
   private parseJsonIfString(raw: unknown): unknown {
     if (typeof raw !== 'string') return raw;
+    const MAX_BACKUP_BYTES = 10 * 1024 * 1024;
+    if (raw.length > MAX_BACKUP_BYTES) {
+      throw new ValidationError('El archivo de respaldo supera el límite máximo permitido de 10 MB.');
+    }
     try {
-      return JSON.parse(raw);
+      return JSON.parse(raw, (key, value: unknown) => {
+        if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+          return undefined;
+        }
+        return value;
+      });
     } catch {
       throw new ValidationError('El archivo JSON de respaldo está corrupto o malformado.');
     }
