@@ -14,7 +14,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
+    "portal:start": "node portal/server.mjs"
   },
   "dependencies": {
     "@tiptap/extension-placeholder": "^3.35.2",

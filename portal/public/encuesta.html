@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="stylesheet" href="/styles.css" />
+  <title>Encuesta Ministerial — Biblioteca Pastoral</title>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="/">
+        <img src="/favicon.png" alt="Escudo Biblioteca Pastoral" />
+        <span>Biblioteca Pastoral</span>
+      </a>
+      <nav class="nav-links">
+        <a class="btn btn-outline" href="/">Inicio</a>
+        <a class="btn btn-gold" href="/app">Probar Demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card form-card">
+      <span class="pill">Consulta Ministerial</span>
+      <h1 style="margin:0 0 0.5rem;">Cuéntanos cómo sirve en tu ministerio</h1>
+      <p style="margin:0 0 1.5rem;color:var(--slate-300);">
+        Tus comentarios nos ayudan a seguir mejorando esta herramienta gratuita para la obra cristiana.
+      </p>
+
+      <form id="surveyForm">
+        <div class="field">
+          <label for="nombre">Nombre y apellido *</label>
+          <input id="nombre" name="nombre" required maxlength="120" />
+        </div>
+        <div class="field">
+          <label for="rol">Rol ministerial *</label>
+          <input id="rol" name="rol" required maxlength="80" placeholder="Ej. Pastor Principal, Maestro, Líder" />
+        </div>
+        <div class="field">
+          <label for="iglesia">Iglesia o ministerio</label>
+          <input id="iglesia" name="iglesia" maxlength="140" />
+        </div>
+        <div class="field">
+          <label for="pais">País</label>
+          <input id="pais" name="pais" maxlength="80" />
+        </div>
+        <div class="field">
+          <label for="email">Correo electrónico (opcional)</label>
+          <input id="email" name="email" type="email" maxlength="140" />
+        </div>
+        <div class="field">
+          <label for="valoracion">Valoración general (1 a 5)</label>
+          <select id="valoracion" name="valoracion">
+            <option value="5">5 — Excelente</option>
+            <option value="4">4 — Muy buena</option>
+            <option value="3">3 — Buena</option>
+            <option value="2">2 — Puede mejorar</option>
+            <option value="1">1 — Necesita cambios</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sugerencias">Sugerencias o funciones deseadas</label>
+          <textarea id="sugerencias" name="sugerencias" rows="4" maxlength="1000"></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit">Enviar encuesta</button>
+        <div id="surveyStatus" class="status-msg" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <strong>Biblioteca Pastoral</strong> · Tech Service — Desarrollo de Aplicaciones · Ángel Castillo
+    </div>
+  </footer>
+
+  <script src="/encuesta.js" defer></script>
+</body>
+</html>

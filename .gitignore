@@ -25,6 +25,7 @@ android/app/release/
 android/.gradle/
 android/build/
 src-tauri/target/
+portal/data/
 
 # Editores y OS
 .vscode/*

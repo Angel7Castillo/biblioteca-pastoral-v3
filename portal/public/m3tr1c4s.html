@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="stylesheet" href="/styles.css" />
+  <title>Panel de Métricas — Biblioteca Pastoral</title>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a class="brand" href="/">
+        <img src="/favicon.png" alt="Escudo Biblioteca Pastoral" />
+        <span>Biblioteca Pastoral · Métricas</span>
+      </a>
+      <a class="btn btn-outline" href="/">Volver al portal</a>
+    </div>
+  </header>
+
+  <main class="container section">
+    <section id="authCard" class="card form-card">
+      <h1 style="margin:0 0 0.5rem;">Acceso Administrativo</h1>
+      <p style="margin:0 0 1.25rem;color:var(--slate-300);">
+        Ingresa el token administrativo configurado en la variable de entorno <code>PORTAL_ADMIN_TOKEN</code> del servidor.
+      </p>
+      <form id="authForm">
+        <div class="field">
+          <label for="adminToken">Token administrativo</label>
+          <input id="adminToken" type="password" required autocomplete="off" />
+        </div>
+        <button class="btn btn-primary" type="submit">Cargar métricas</button>
+        <div id="authStatus" class="status-msg" role="alert"></div>
+      </form>
+    </section>
+
+    <section id="dashboard" style="display:none;">
+      <div class="kpi-grid">
+        <div class="card"><div>Visitas totales</div><div id="kpiVisits" class="kpi-value">0</div></div>
+        <div class="card"><div>Clics Microsoft Store</div><div id="kpiStore" class="kpi-value">0</div></div>
+        <div class="card"><div>Accesos a Demo</div><div id="kpiDemo" class="kpi-value">0</div></div>
+        <div class="card"><div>Encuestas recibidas</div><div id="kpiSurveys" class="kpi-value">0</div></div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin:0 0 1rem;">Respuestas de la Encuesta Ministerial</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Nombre</th>
+                <th>Rol</th>
+                <th>Iglesia</th>
+                <th>País</th>
+                <th>Nota</th>
+                <th>Sugerencias</th>
+              </tr>
+            </thead>
+            <tbody id="surveysBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/metrics.js" defer></script>
+</body>
+</html>

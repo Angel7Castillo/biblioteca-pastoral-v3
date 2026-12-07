@@ -5,6 +5,11 @@ import path from 'node:path';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  server: {
+    watch: {
+      ignored: ['**/src-tauri/**', '**/portal/**'],
+    },
+  },
   resolve: {
     preserveSymlinks: true,
     alias: {
@@ -21,6 +26,7 @@ export default defineConfig({
         manualChunks: {
           'vendor-tiptap': ['@tiptap/react', '@tiptap/starter-kit', '@tiptap/extension-placeholder'],
           'vendor-docx': ['docx'],
+          'vendor-pdf': ['jspdf'],
           'vendor-sqljs': ['sql.js'],
         },
       },
