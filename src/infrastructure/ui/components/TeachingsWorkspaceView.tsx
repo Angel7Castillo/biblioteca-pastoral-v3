@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   Copy,
   FileText,
+  Pencil,
   Plus,
   Presentation,
   Printer,
@@ -17,6 +18,7 @@ import { TEACHING_STATUSES, TeachingStatusValue } from '@domain/value-objects/Te
 import { ExportFormat } from '@application/ports/IDocumentExporter';
 import { TranslationDictionary } from '@infrastructure/i18n';
 import { HomileticEditor } from './HomileticEditor';
+import { SeriesQuickModal } from './SeriesQuickModal';
 
 export type TeachingsViewMode = 'list' | 'editor';
 
@@ -47,6 +49,8 @@ interface TeachingsWorkspaceViewProps {
   readonly onDeleteTeaching: (id: string) => Promise<void>;
   readonly onExportTeaching: (teaching: Teaching, format: ExportFormat) => Promise<void>;
   readonly onOpenPulpit: (teaching: Teaching) => void;
+  readonly onCreateSeries: (input: { title: string; description: string; color: string }) => Promise<Series>;
+  readonly onUpdateSeries: (input: { id: string; title: string; description: string; color: string }) => Promise<Series>;
 }
 
 export const TeachingsWorkspaceView: React.FC<TeachingsWorkspaceViewProps> = ({
@@ -66,6 +70,8 @@ export const TeachingsWorkspaceView: React.FC<TeachingsWorkspaceViewProps> = ({
   onDeleteTeaching,
   onExportTeaching,
   onOpenPulpit,
+  onCreateSeries,
+  onUpdateSeries,
 }) => {
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
@@ -77,6 +83,7 @@ export const TeachingsWorkspaceView: React.FC<TeachingsWorkspaceViewProps> = ({
   const [tagsRaw, setTagsRaw] = useState<string>('');
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [seriesModalMode, setSeriesModalMode] = useState<'create' | 'edit' | null>(null);
 
   useEffect(() => {
     if (!selectedTeaching) return;
@@ -88,7 +95,7 @@ export const TeachingsWorkspaceView: React.FC<TeachingsWorkspaceViewProps> = ({
     setPreachDate(selectedTeaching.preachDate ?? '');
     setRefsRaw(selectedTeaching.biblicalReferences.map((r) => r.toCanonical()).join(', '));
     setTagsRaw(selectedTeaching.tags.join(', '));
-  }, [selectedTeaching]);
+  }, [selectedTeaching?.id, selectedTeaching?.updatedAt]);
 
   useEffect(() => {
     setFeedback(null);
@@ -360,19 +367,40 @@ export const TeachingsWorkspaceView: React.FC<TeachingsWorkspaceViewProps> = ({
         />
 
         <div className="grid gap-3 sm:grid-cols-3">
-          <select
-            aria-label="Serie"
-            value={seriesId}
-            onChange={(e) => setSeriesId(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
-          >
-            <option value="">Sin serie</option>
-            {seriesList.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.title}
-              </option>
-            ))}
-          </select>
+          <div className="flex items-center gap-1.5">
+            <select
+              aria-label="Serie"
+              value={seriesId}
+              onChange={(e) => setSeriesId(e.target.value)}
+              className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+            >
+              <option value="">Sin serie</option>
+              {seriesList.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.title}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              aria-label="Crear nueva serie"
+              title="Crear nueva serie"
+              onClick={() => setSeriesModalMode('create')}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-blue-50 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-amber-300"
+            >
+              <Plus className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Editar serie seleccionada"
+              title={seriesId ? 'Editar serie seleccionada' : 'Selecciona una serie para editarla'}
+              disabled={!seriesId}
+              onClick={() => setSeriesModalMode('edit')}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-blue-50 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-amber-300"
+            >
+              <Pencil className="h-4 w-4" />
+            </button>
+          </div>
 
           <select
             aria-label="Estado"
@@ -423,6 +451,33 @@ export const TeachingsWorkspaceView: React.FC<TeachingsWorkspaceViewProps> = ({
       </div>
 
       <HomileticEditor content={content} onChange={setContent} />
+
+      {seriesModalMode && (
+        <SeriesQuickModal
+          mode={seriesModalMode}
+          initialSeries={seriesModalMode === 'edit' ? seriesList.find((s) => s.id === seriesId) ?? null : null}
+          onClose={() => setSeriesModalMode(null)}
+          onSubmit={async (input) => {
+            if (seriesModalMode === 'create') {
+              const created = await onCreateSeries({
+                title: input.title,
+                description: input.description,
+                color: input.color,
+              });
+              setSeriesId(created.id);
+              setFeedback(`Serie "${created.title}" creada y asignada. Pulsa Guardar para confirmar el bosquejo.`);
+            } else if (input.id) {
+              const updated = await onUpdateSeries({
+                id: input.id,
+                title: input.title,
+                description: input.description,
+                color: input.color,
+              });
+              setFeedback(`Serie "${updated.title}" actualizada.`);
+            }
+          }}
+        />
+      )}
     </section>
   );
 };

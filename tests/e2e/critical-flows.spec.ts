@@ -49,6 +49,17 @@ test.describe('Biblioteca Pastoral v3 — Flujos Críticos E2E', () => {
     await expect(page.getByRole('button', { name: /^\.MD$/i })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /^\.DOCX$/i })).toHaveCount(0);
 
+    // 1b. Crear y editar serie directamente desde el editor de bosquejos
+    await page.getByRole('button', { name: /Crear nueva serie/i }).click();
+    await page.getByLabel(/Nombre de la serie/i).fill('Evangelio de Juan');
+    await page.getByRole('button', { name: /Crear serie/i }).click();
+    await expect(page.getByLabel('Serie', { exact: true })).toContainText('Evangelio de Juan');
+
+    await page.getByRole('button', { name: /Editar serie seleccionada/i }).click();
+    await page.getByLabel(/Nombre de la serie/i).fill('Evangelio de Juan (Estudio)');
+    await page.getByRole('button', { name: /Guardar cambios/i }).click();
+    await expect(page.getByLabel('Serie', { exact: true })).toContainText('Evangelio de Juan (Estudio)');
+
     await page.getByRole('button', { name: /Guardar/i }).click();
     await expect(page.getByRole('status')).toBeVisible();
 

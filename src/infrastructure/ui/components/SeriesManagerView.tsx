@@ -1,32 +1,36 @@
 import React, { useState } from 'react';
-import { FolderKanban, Plus, Trash2 } from 'lucide-react';
+import { FolderKanban, Pencil, Plus, Trash2 } from 'lucide-react';
 import { Series } from '@domain/entities/Series';
 import { Teaching } from '@domain/entities/Teaching';
 import { TranslationDictionary } from '@infrastructure/i18n';
+import { SERIES_COLOR_PALETTE, SeriesQuickModal } from './SeriesQuickModal';
 
 interface SeriesManagerViewProps {
   readonly seriesList: readonly Series[];
   readonly teachings: readonly Teaching[];
   readonly t: TranslationDictionary;
   readonly onCreateSeries: (input: { title: string; description: string; color: string }) => Promise<void>;
+  readonly onUpdateSeries: (input: { id: string; title: string; description: string; color: string }) => Promise<void>;
   readonly onDeleteSeries: (seriesId: string) => Promise<void>;
   readonly onOpenTeaching: (teaching: Teaching) => void;
 }
 
-const PALETTE = ['#1D4ED8', '#B45309', '#0F766E', '#7C3AED', '#BE123C', '#15803D'];
+const PALETTE = SERIES_COLOR_PALETTE;
 
 export const SeriesManagerView: React.FC<SeriesManagerViewProps> = ({
   seriesList,
   teachings,
   t,
   onCreateSeries,
+  onUpdateSeries,
   onDeleteSeries,
   onOpenTeaching,
 }) => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [color, setColor] = useState(PALETTE[0]!);
+  const [color, setColor] = useState<string>(PALETTE[0]);
   const [error, setError] = useState<string | null>(null);
+  const [editingSeries, setEditingSeries] = useState<Series | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -124,14 +128,25 @@ export const SeriesManagerView: React.FC<SeriesManagerViewProps> = ({
                     />
                     <h3 className="font-bold text-stone-900 dark:text-stone-100">{series.title}</h3>
                   </div>
-                  <button
-                    type="button"
-                    aria-label={`Eliminar serie ${series.title}`}
-                    onClick={() => onDeleteSeries(series.id)}
-                    className="rounded p-1.5 text-stone-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/30"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      aria-label={`Editar serie ${series.title}`}
+                      title={`Editar serie ${series.title}`}
+                      onClick={() => setEditingSeries(series)}
+                      className="rounded p-1.5 text-stone-400 hover:bg-blue-50 hover:text-blue-700 dark:hover:bg-slate-800 dark:hover:text-amber-300"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Eliminar serie ${series.title}`}
+                      onClick={() => onDeleteSeries(series.id)}
+                      className="rounded p-1.5 text-stone-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/30"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
                 {series.description && (
                   <p className="mt-1.5 text-sm text-stone-500 dark:text-stone-400">
@@ -174,6 +189,23 @@ export const SeriesManagerView: React.FC<SeriesManagerViewProps> = ({
             );
           })}
         </div>
+      )}
+
+      {editingSeries && (
+        <SeriesQuickModal
+          mode="edit"
+          initialSeries={editingSeries}
+          onClose={() => setEditingSeries(null)}
+          onSubmit={async (input) => {
+            if (!input.id) return;
+            await onUpdateSeries({
+              id: input.id,
+              title: input.title,
+              description: input.description,
+              color: input.color,
+            });
+          }}
+        />
       )}
     </section>
   );

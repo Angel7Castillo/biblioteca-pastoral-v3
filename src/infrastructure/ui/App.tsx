@@ -347,6 +347,16 @@ export const App: React.FC = () => {
             }}
             onExportTeaching={handleExportTeaching}
             onOpenPulpit={setPulpitTeaching}
+            onCreateSeries={async (input) => {
+              const created = await container.series.create({ ...input, userId: activeProfileId });
+              await refreshProfileData(container, activeProfileId, searchQuery);
+              return created;
+            }}
+            onUpdateSeries={async (input) => {
+              const updated = await container.series.update({ ...input, userId: activeProfileId });
+              await refreshProfileData(container, activeProfileId, searchQuery);
+              return updated;
+            }}
           />
         )}
 
@@ -357,6 +367,10 @@ export const App: React.FC = () => {
             t={t}
             onCreateSeries={async (input) => {
               await container.series.create({ ...input, userId: activeProfileId });
+              await refreshProfileData(container, activeProfileId, searchQuery);
+            }}
+            onUpdateSeries={async (input) => {
+              await container.series.update({ ...input, userId: activeProfileId });
               await refreshProfileData(container, activeProfileId, searchQuery);
             }}
             onDeleteSeries={async (seriesId) => {
