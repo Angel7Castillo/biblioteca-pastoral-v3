@@ -26,6 +26,8 @@ android/.gradle/
 android/build/
 src-tauri/target/
 portal/data/
+dist-msix-staging/
+packaging/store-assets/*.msix
 
 # Editores y OS
 .vscode/*

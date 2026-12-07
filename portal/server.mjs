@@ -116,7 +116,7 @@ export function createPortalServer(options = {}) {
   const msStoreUrl =
     options.msStoreUrl ??
     process.env.PORTAL_MS_STORE_URL ??
-    'https://apps.microsoft.com/store/apps';
+    'https://apps.microsoft.com/detail/9n04wk1jq3l1';
   const dataDir = options.dataDir ?? process.env.PORTAL_DATA_DIR ?? path.join(__dirname, 'data');
   const metricsFile = path.join(dataDir, 'metrics.json');
   const rateMap = new Map();
@@ -226,8 +226,13 @@ export function createPortalServer(options = {}) {
       await serveStaticFile(res, PUBLIC_DIR, 'm3tr1c4s.html', htmlVars);
       return;
     }
-    if (pathname === '/app' || pathname.startsWith('/app/')) {
-      const subPath = pathname === '/app' || pathname === '/app/' ? 'index.html' : pathname.slice(5);
+    if (pathname === '/app') {
+      res.writeHead(302, { Location: '/app/' });
+      res.end();
+      return;
+    }
+    if (pathname.startsWith('/app/')) {
+      const subPath = pathname === '/app/' ? 'index.html' : pathname.slice(5);
       await serveStaticFile(res, APP_DIST_DIR, subPath);
       return;
     }

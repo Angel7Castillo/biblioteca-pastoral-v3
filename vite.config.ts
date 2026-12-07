@@ -4,10 +4,11 @@ import tailwindcss from '@tailwindcss/vite';
 import path from 'node:path';
 
 export default defineConfig({
+  base: './',
   plugins: [react(), tailwindcss()],
   server: {
     watch: {
-      ignored: ['**/src-tauri/**', '**/portal/**'],
+      ignored: ['**/src-tauri/**', '**/portal/**', '**/dist-msix-staging/**', '**/packaging/**'],
     },
   },
   resolve: {
