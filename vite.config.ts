@@ -14,4 +14,16 @@ export default defineConfig({
       '@main': path.resolve(__dirname, 'src/main'),
     },
   },
+  build: {
+    chunkSizeWarningLimit: 600,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-tiptap': ['@tiptap/react', '@tiptap/starter-kit', '@tiptap/extension-placeholder'],
+          'vendor-docx': ['docx'],
+          'vendor-sqljs': ['sql.js'],
+        },
+      },
+    },
+  },
 });

@@ -72,14 +72,14 @@ export const SeriesManagerView: React.FC<SeriesManagerViewProps> = ({
           placeholder="Descripción opcional..."
           className="rounded-lg border border-stone-300 px-3 py-2 text-sm sm:col-span-4 dark:border-stone-700 dark:bg-stone-800"
         />
-        <div className="flex items-center gap-1.5 sm:col-span-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:col-span-2">
           {PALETTE.map((hex) => (
             <button
               key={hex}
               type="button"
               aria-label={`Color ${hex}`}
               onClick={() => setColor(hex)}
-              className={`h-6 w-6 rounded-full border-2 ${
+              className={`h-6 w-6 shrink-0 rounded-full border-2 ${
                 color === hex ? 'border-stone-900 scale-110 dark:border-white' : 'border-transparent'
               }`}
               style={{ backgroundColor: hex }}
@@ -88,6 +88,7 @@ export const SeriesManagerView: React.FC<SeriesManagerViewProps> = ({
         </div>
         <button
           type="submit"
+          aria-label={t.actions.newSeries}
           className="inline-flex items-center justify-center gap-1 rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white hover:bg-teal-700 sm:col-span-1"
         >
           <Plus className="h-4 w-4" />
