@@ -1,0 +1,79 @@
+import { ValidationError } from '../errors/DomainError';
+
+export interface MinisterProfileProps {
+  readonly id: string;
+  readonly name: string;
+  readonly churchName?: string | null;
+  readonly role?: string | null;
+  readonly avatarColor?: string;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+const DEFAULT_AVATAR_COLOR = '#2563EB';
+const HEX_COLOR_REGEX = /^#[0-9A-Fa-f]{6}$/;
+
+export class MinisterProfile {
+  public readonly id: string;
+  public readonly name: string;
+  public readonly churchName: string | null;
+  public readonly role: string | null;
+  public readonly avatarColor: string;
+  public readonly createdAt: string;
+  public readonly updatedAt: string;
+
+  private constructor(props: Required<Omit<MinisterProfileProps, 'churchName' | 'role'>> & {
+    readonly churchName: string | null;
+    readonly role: string | null;
+  }) {
+    this.id = props.id;
+    this.name = props.name;
+    this.churchName = props.churchName;
+    this.role = props.role;
+    this.avatarColor = props.avatarColor;
+    this.createdAt = props.createdAt;
+    this.updatedAt = props.updatedAt;
+    Object.freeze(this);
+  }
+
+  public static create(props: MinisterProfileProps): MinisterProfile {
+    const id = props.id.trim();
+    const name = props.name.trim();
+    const avatarColor = (props.avatarColor ?? DEFAULT_AVATAR_COLOR).trim();
+
+    if (id.length === 0) {
+      throw new ValidationError('El identificador del perfil ministerial es obligatorio.');
+    }
+    if (name.length < 2 || name.length > 100) {
+      throw new ValidationError('El nombre del perfil ministerial debe tener entre 2 y 100 caracteres.');
+    }
+    if (!HEX_COLOR_REGEX.test(avatarColor)) {
+      throw new ValidationError(`Color de avatar inválido: "${avatarColor}"`);
+    }
+
+    return new MinisterProfile({
+      id,
+      name,
+      churchName: props.churchName?.trim() || null,
+      role: props.role?.trim() || null,
+      avatarColor,
+      createdAt: props.createdAt,
+      updatedAt: props.updatedAt,
+    });
+  }
+
+  public withDetails(
+    changes: { readonly name?: string; readonly churchName?: string | null; readonly role?: string | null; readonly avatarColor?: string },
+    nowIso: string,
+  ): MinisterProfile {
+    return MinisterProfile.create({
+      id: this.id,
+      name: changes.name ?? this.name,
+      churchName: changes.churchName !== undefined ? changes.churchName : this.churchName,
+      role: changes.role !== undefined ? changes.role : this.role,
+      avatarColor: changes.avatarColor ?? this.avatarColor,
+      createdAt: this.createdAt,
+      updatedAt: nowIso,
+    });
+  }
+}
