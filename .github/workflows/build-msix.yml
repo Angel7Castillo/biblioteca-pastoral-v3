@@ -1,0 +1,55 @@
+name: Build Windows MSIX
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src-tauri/**'
+      - 'scripts/build-msix.py'
+      - 'index.html'
+      - 'vite.config.ts'
+
+jobs:
+  build-msix:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python Pillow
+        run: python -m pip install --upgrade pillow
+
+      - name: Install npm dependencies and build frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build Tauri release binary with custom-protocol
+        working-directory: src-tauri
+        run: cargo build --release --features custom-protocol
+
+      - name: Package MSIX
+        run: python scripts/build-msix.py
+
+      - name: Upload MSIX and release executable artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: biblioteca-pastoral-msix
+          path: |
+            packaging/store-assets/BibliotecaPastoral_v*_x64.msix
+            src-tauri/target/release/biblioteca-pastoral.exe
+          retention-days: 30

@@ -121,6 +121,11 @@ def main() -> None:
     semver = conf.get("version", "3.0.0")
     msix_version = f"{semver}.0" if semver.count(".") == 2 else semver
 
+    cargo_toml = (PROJECT_ROOT / "src-tauri" / "Cargo.toml").read_text(encoding="utf-8")
+    if 'custom-protocol = ["tauri/custom-protocol"]' not in cargo_toml:
+        print("ERROR: src-tauri/Cargo.toml debe definir custom-protocol = [\"tauri/custom-protocol\"] para empaquetar frontendDist.")
+        sys.exit(1)
+
     release_exe = PROJECT_ROOT / "src-tauri" / "target" / "release" / "biblioteca-pastoral.exe"
     icon_src = PROJECT_ROOT / "src-tauri" / "icons" / "icon.png"
     staging_dir = PROJECT_ROOT / "dist-msix-staging"
