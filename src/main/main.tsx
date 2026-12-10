@@ -17,10 +17,33 @@ ReactDOM.createRoot(rootElement).render(
   </React.StrictMode>,
 );
 
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    void navigator.serviceWorker.register('./sw.js').catch(() => {
-      // Fallo silencioso si el entorno (ej. WebView local) no soporta Service Workers
+const isTauriDesktop =
+  typeof window !== 'undefined' &&
+  ('__TAURI_INTERNALS__' in window ||
+    window.location.hostname === 'tauri.localhost' ||
+    window.location.protocol === 'tauri:');
+
+if ('serviceWorker' in navigator) {
+  if (isTauriDesktop) {
+    // En Tauri Desktop los assets ya son 100% locales. Un Service Worker en WebView2
+    // intercepta fetch('http://tauri.localhost/') fuera del protocolo custom y choca con IIS/localhost:80.
+    window.addEventListener('load', () => {
+      void navigator.serviceWorker
+        .getRegistrations()
+        .then((regs) => Promise.all(regs.map((reg) => reg.unregister())))
+        .catch(() => {});
+      if ('caches' in window) {
+        void caches
+          .keys()
+          .then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
+          .catch(() => {});
+      }
     });
-  });
+  } else if (import.meta.env.PROD) {
+    window.addEventListener('load', () => {
+      void navigator.serviceWorker.register('./sw.js').catch(() => {
+        // Fallo silencioso si el entorno no soporta Service Workers
+      });
+    });
+  }
 }

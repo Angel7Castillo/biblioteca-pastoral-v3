@@ -1,4 +1,7 @@
-const CACHE_NAME = 'biblioteca-pastoral-v3-static-v1';
+const CACHE_NAME = 'biblioteca-pastoral-v3-static-v2';
+
+const IS_TAURI_ORIGIN =
+  self.location.hostname === 'tauri.localhost' || self.location.protocol === 'tauri:';
 
 const PRECACHE_ASSETS = [
   './',
@@ -15,6 +18,10 @@ const PRECACHE_ASSETS = [
 ];
 
 self.addEventListener('install', (event) => {
+  if (IS_TAURI_ORIGIN) {
+    self.skipWaiting();
+    return;
+  }
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_ASSETS)),
   );
@@ -22,6 +29,15 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
+  if (IS_TAURI_ORIGIN) {
+    event.waitUntil(
+      caches
+        .keys()
+        .then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
+        .then(() => self.registration.unregister()),
+    );
+    return;
+  }
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
@@ -35,6 +51,7 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  if (IS_TAURI_ORIGIN) return;
   const request = event.request;
   if (request.method !== 'GET') return;
 

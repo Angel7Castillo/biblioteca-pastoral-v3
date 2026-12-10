@@ -1,6 +1,6 @@
 [package]
 name = "biblioteca-pastoral"
-version = "3.0.1"
+version = "3.0.2"
 description = "Biblioteca Pastoral — Tech Service Desarrollo de Aplicaciones (Angel Castillo)"
 authors = ["Angel Castillo <servicios.angelcastillo@gmail.com>"]
 edition = "2021"
